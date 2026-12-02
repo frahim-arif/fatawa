@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -10,36 +11,36 @@ import {
   FileText,
   Download,
   Megaphone,
+  GraduationCap,
+  ScrollText,
+  Scale,
   ChevronLeft,
 } from "lucide-react";
 
 const font = "'Jameel Noori Nastaleeq', serif";
 
-/* ⚠️ href apne site ke hisab se badal lein.
-   Jo section aap ki site mein pehle se hai, us ka object yahan se delete kar dein. */
-
 const MAGAZINES = [
   {
-    href: "/magazines/al-dai",
-    badge: "عربی ماہنامہ",
-    title: "الداعی",
-    desc: "عربی اسلامی ماہنامہ",
+    href: "/magazines",
+    badge: "دینی و علمی رسائل",
+    title: "دینی رسائل و جرائد",
+    desc: "علمی، اصلاحی اور دینی رسائل",
     icon: BookOpen,
     grad: "from-[#7ED084] to-[#3F9A47]",
   },
   {
-    href: "/magazines/al-nahda",
-    badge: "عربی سہ ماہی",
-    title: "النہضۃ الأدبیۃ",
-    desc: "عربی ادبی سہ ماہی مجلہ",
+    href: "/books",
+    badge: "کتب و تصانیف",
+    title: "علمائے دیوبند کی کتب",
+    desc: "اکابر علماء کی علمی و تحقیقی تصانیف",
     icon: BookMarked,
     grad: "from-[#F5D76E] to-[#C99A1E]",
   },
   {
-    href: "/magazines/darul-uloom",
-    badge: "اردو ماہنامہ",
-    title: "ماہنامہ دارالعلوم",
-    desc: "اردو ماہنامہ ترجمان",
+    href: "/articles",
+    badge: "اردو و عربی مضامین",
+    title: "مقالات و مضامین",
+    desc: "مستند علمی، فقہی اور اصلاحی مضامین",
     icon: Newspaper,
     grad: "from-[#5FC3A5] to-[#2A8F77]",
   },
@@ -47,47 +48,69 @@ const MAGAZINES = [
 
 const SECTIONS = [
   {
-    href: "/research",
-    title: "البحوث والمقالات",
-    lines: ["المنشورة في مجلة الداعي من 1426هـ", "أرشيفات أعداد المجلة من 1426هـ"],
-    icon: FileText,
+    href: "/masail",
+    title: "فتاویٰ و مسائل",
+    lines: ["روزمرہ کے شرعی مسائل", "فقہ حنفی کی روشنی میں مستند جوابات"],
+    icon: Scale,
     grad: "from-[#8FD3A0] to-[#2F8F4A]",
   },
   {
-    href: "/articles",
-    title: "مقالات و مضامین",
-    lines: ["مضامین ماہنامہ دارالعلوم کا موضوع واری بلاگ", "شمارہ جات کا ٹیکسٹ اور پی ڈی ایف آرکائیوز"],
-    icon: Library,
+    href: "/research",
+    title: "تحقیقی مضامین",
+    lines: ["علمی و تحقیقی مقالات", "قرآن، حدیث اور فقہ سے متعلق تحقیقات"],
+    icon: FileText,
     grad: "from-[#F0B27A] to-[#D4772C]",
   },
   {
-    href: "/books",
-    title: "کتب و رسائل",
-    lines: ["پی ڈی ایف ڈاؤن لوڈ کریں"],
-    icon: Download,
+    href: "/ulama",
+    title: "اکابر علمائے دیوبند",
+    lines: ["علماء و مشائخ کا تعارف", "علمی خدمات اور تصانیف"],
+    icon: GraduationCap,
     grad: "from-[#7ED084] to-[#3F9A47]",
+  },
+  {
+    href: "/library",
+    title: "اسلامی کتب خانہ",
+    lines: ["اردو، عربی اور دیگر کتب", "مستند علمی کتابوں کا ذخیرہ"],
+    icon: Library,
+    grad: "from-[#F5D76E] to-[#C99A1E]",
+  },
+  {
+    href: "/downloads",
+    title: "کتب و رسائل ڈاؤن لوڈ",
+    lines: ["پی ڈی ایف کتب اور رسائل", "علمی مواد بآسانی حاصل کریں"],
+    icon: Download,
+    grad: "from-[#5FC3A5] to-[#2A8F77]",
   },
   {
     href: "/news",
     title: "خبریں و اعلانات",
-    lines: ["تازہ خبریں اور اہم اطلاعات"],
+    lines: ["اہم دینی خبریں", "علمی و اصلاحی اعلانات"],
     icon: Megaphone,
-    grad: "from-[#F5D76E] to-[#C99A1E]",
+    grad: "from-[#F0B27A] to-[#D4772C]",
   },
 ];
 
 export default function ResourceSections() {
   return (
-    <section dir="rtl" className="px-3 mt-6 space-y-5" style={{ fontFamily: font }}>
-      {/* ---------- MAGAZINES ---------- */}
+    <section
+      dir="rtl"
+      className="px-3 mt-6 space-y-6"
+      style={{ fontFamily: font }}
+    >
+      {/* رسائل و علمی ذخیرہ */}
       <div>
-        <h3 className="mb-3 pr-1 text-[#2B2B2B]" style={{ fontSize: "26px", lineHeight: "44px" }}>
-          رسائل و جرائد
+        <h3
+          className="mb-3 pr-1 text-[#2B2B2B]"
+          style={{ fontSize: "26px", lineHeight: "44px" }}
+        >
+          علمی و دینی ذخیرہ
         </h3>
 
         <div className="space-y-3">
           {MAGAZINES.map((m, i) => {
             const Icon = m.icon;
+
             return (
               <motion.div
                 key={m.href}
@@ -103,7 +126,7 @@ export default function ResourceSections() {
                   <span className="absolute bottom-0 right-0 h-[3px] w-10 rounded-full bg-[#D4AF37] transition-all duration-300 group-hover:w-full" />
 
                   <span
-                    className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-[1.4rem] bg-gradient-to-br ${m.grad} text-white shadow-[0_8px_18px_-6px_rgba(0,0,0,0.35)]`}
+                    className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-[1.4rem] bg-gradient-to-br ${m.grad} text-white shadow-lg`}
                   >
                     <Icon size={30} />
                   </span>
@@ -115,10 +138,18 @@ export default function ResourceSections() {
                     >
                       {m.badge}
                     </span>
-                    <p className="text-[#2B2B2B]" style={{ fontSize: "26px", lineHeight: "44px" }}>
+
+                    <p
+                      className="text-[#2B2B2B]"
+                      style={{ fontSize: "26px", lineHeight: "44px" }}
+                    >
                       {m.title}
                     </p>
-                    <p className="text-[#888]" style={{ fontSize: "15px", lineHeight: "24px" }}>
+
+                    <p
+                      className="text-[#888]"
+                      style={{ fontSize: "15px", lineHeight: "24px" }}
+                    >
                       {m.desc}
                     </p>
                   </div>
@@ -133,15 +164,19 @@ export default function ResourceSections() {
         </div>
       </div>
 
-      {/* ---------- OTHER SECTIONS ---------- */}
+      {/* دیگر علمی شعبے */}
       <div>
-        <h3 className="mb-3 pr-1 text-[#2B2B2B]" style={{ fontSize: "26px", lineHeight: "44px" }}>
-          مضامین، کتب اور خبریں
+        <h3
+          className="mb-3 pr-1 text-[#2B2B2B]"
+          style={{ fontSize: "26px", lineHeight: "44px" }}
+        >
+          دینی علوم و دیگر شعبے
         </h3>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {SECTIONS.map((s, i) => {
             const Icon = s.icon;
+
             return (
               <motion.div
                 key={s.href}
@@ -157,17 +192,25 @@ export default function ResourceSections() {
                   <span className="absolute bottom-0 right-0 h-[3px] w-10 rounded-full bg-[#D4AF37] transition-all duration-300 group-hover:w-full" />
 
                   <span
-                    className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${s.grad} text-white shadow-[0_8px_18px_-6px_rgba(0,0,0,0.35)]`}
+                    className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${s.grad} text-white shadow-lg`}
                   >
                     <Icon size={26} />
                   </span>
 
                   <div className="min-w-0 flex-1">
-                    <p className="text-[#2B2B2B]" style={{ fontSize: "23px", lineHeight: "40px" }}>
+                    <p
+                      className="text-[#2B2B2B]"
+                      style={{ fontSize: "23px", lineHeight: "40px" }}
+                    >
                       {s.title}
                     </p>
+
                     {s.lines.map((l) => (
-                      <p key={l} className="text-[#888]" style={{ fontSize: "15px", lineHeight: "27px" }}>
+                      <p
+                        key={l}
+                        className="text-[#888]"
+                        style={{ fontSize: "15px", lineHeight: "27px" }}
+                      >
                         {l}
                       </p>
                     ))}
