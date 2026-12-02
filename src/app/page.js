@@ -614,9 +614,7 @@ const clearSearch = () => {
       </button>
     )}
 
-    {/* Search Button */}
-
-    {/* Search Button */}
+    
 
 {/* Search Button */}
 
@@ -624,7 +622,7 @@ const clearSearch = () => {
   type="button"
   onClick={() => handleSearch()}
   disabled={searchLoading || !query.trim()}
-  className="group/btn relative flex shrink-0 items-center gap-1 overflow-hidden rounded-lg border border-[#D4AF37] bg-gradient-to-br from-[#1E8A3C] via-[#146B2E] to-[#0B4D1F] px-3.5 py-2 text-sm font-semibold text-white shadow-[0_3px_12px_rgba(11,77,31,0.45),inset_0_1px_0_rgba(255,255,255,0.3)] transition-all duration-300 hover:border-[#F5D76E] hover:shadow-[0_4px_16px_rgba(212,175,55,0.55),inset_0_1px_0_rgba(255,255,255,0.4)] hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:border-gray-300 disabled:from-gray-300 disabled:via-gray-300 disabled:to-gray-400 disabled:shadow-none"
+  className="group/btn relative flex shrink-0 items-center gap-1 overflow-hidden rounded-lg border border-[#D4AF37] bg-gradient-to-br from-[#2B2B2B] via-[#111111] to-[#000000] px-3.5 py-2 text-sm font-semibold text-white shadow-[0_3px_12px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.15)] transition-all duration-300 hover:border-[#F5D76E] hover:shadow-[0_4px_16px_rgba(212,175,55,0.55),inset_0_1px_0_rgba(255,255,255,0.25)] hover:brightness-125 active:scale-95 disabled:cursor-not-allowed disabled:border-gray-300 disabled:from-gray-300 disabled:via-gray-300 disabled:to-gray-400 disabled:shadow-none"
   style={{ fontFamily: font }}
 >
   {/* shine */}
