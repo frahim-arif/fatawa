@@ -21,7 +21,9 @@ const to12 = (t) => {
 
   if (Number.isNaN(hr)) return "--:--";
 
-  return `${hr % 12 || 12}:${m} ${hr >= 12 ? "PM" : "AM"}`;
+  return `${hr % 12 || 12}:${m || "00"} ${
+    hr >= 12 ? "PM" : "AM"
+  }`;
 };
 
 function PrayerItems({ times, nextPrayer }) {
@@ -34,7 +36,9 @@ function PrayerItems({ times, nextPrayer }) {
           <React.Fragment key={p.key}>
             <span className={`pt-chip ${isNext ? "pt-next" : ""}`}>
               <span className="pt-name">{p.name}</span>
-              <span className="pt-time">{to12(times[p.key])}</span>
+              <span className="pt-time">
+                {to12(times?.[p.key])}
+              </span>
             </span>
 
             <span className="pt-star">✦</span>
@@ -48,10 +52,12 @@ function PrayerItems({ times, nextPrayer }) {
 export default function PrayerTicker({ prayerTimes, nextPrayer }) {
   const viewportRef = useRef(null);
   const sequenceRef = useRef(null);
+  const trackRef = useRef(null);
 
   const [groupWidth, setGroupWidth] = useState(0);
-  const [copies, setCopies] = useState(3);
+  const [copies, setCopies] = useState(4);
 
+  // Measure one complete set and calculate how many copies are needed.
   useEffect(() => {
     if (!prayerTimes) return;
 
@@ -62,18 +68,22 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
 
     const updateDimensions = () => {
       const width = sequence.getBoundingClientRect().width;
-      const viewportWidth = viewport.getBoundingClientRect().width;
+      const viewportWidth = viewport.clientWidth;
 
-      if (!width || !viewportWidth) return;
+      if (width <= 0 || viewportWidth <= 0) return;
 
-      // Measure exact width of all five prayer buttons.
-      setGroupWidth(width);
+      setGroupWidth((oldWidth) =>
+        Math.abs(oldWidth - width) > 0.5 ? width : oldWidth
+      );
 
-      // Add enough copies to ALWAYS cover the viewport.
       const requiredCopies =
         Math.ceil(viewportWidth / width) + 2;
 
-      setCopies(requiredCopies);
+      setCopies((oldCopies) =>
+        oldCopies === requiredCopies
+          ? oldCopies
+          : requiredCopies
+      );
     };
 
     updateDimensions();
@@ -89,15 +99,52 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
       observer.disconnect();
       window.removeEventListener("resize", updateDimensions);
     };
-  }, [prayerTimes]);
+  }, [Boolean(prayerTimes)]);
 
-  // Constant scrolling speed: approximately 45 pixels per second.
-  const duration = groupWidth > 0 ? groupWidth / 45 : 18;
+  // Continuous animation using requestAnimationFrame.
+  useEffect(() => {
+    const track = trackRef.current;
 
-  const trackStyle = {
-    "--pt-distance": `-${groupWidth}px`,
-    "--pt-duration": `${duration}s`,
-  };
+    if (!track || !groupWidth) return;
+
+    let animationId;
+    let previousTime = 0;
+    let offset = 0;
+
+    const speed = 35; // Pixels per second
+
+    const animate = (currentTime) => {
+      if (!previousTime) {
+        previousTime = currentTime;
+      }
+
+      const delta = Math.min(
+        (currentTime - previousTime) / 1000,
+        0.05
+      );
+
+      previousTime = currentTime;
+
+      offset += speed * delta;
+
+      // Reset exactly at one sequence width.
+      // The next identical sequence is already underneath.
+      if (offset >= groupWidth) {
+        offset %= groupWidth;
+      }
+
+      track.style.transform =
+        `translate3d(${-offset}px, 0, 0)`;
+
+      animationId = requestAnimationFrame(animate);
+    };
+
+    animationId = requestAnimationFrame(animate);
+
+    return () => {
+      cancelAnimationFrame(animationId);
+    };
+  }, [groupWidth]);
 
   return (
     <div className="pt-root">
@@ -209,21 +256,9 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
           align-items: center;
           width: max-content;
           flex-shrink: 0;
+          gap: 0;
           will-change: transform;
-        }
-
-        .pt-track.pt-running {
-          animation: ptScroll var(--pt-duration) linear infinite;
-        }
-
-        @keyframes ptScroll {
-          from {
-            transform: translate3d(0, 0, 0);
-          }
-
-          to {
-            transform: translate3d(var(--pt-distance), 0, 0);
-          }
+          transform: translate3d(0, 0, 0);
         }
 
         .pt-sequence {
@@ -231,7 +266,9 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
           align-items: center;
           flex-shrink: 0;
           width: max-content;
-          padding-right: 8px;
+          gap: 0;
+          padding: 0;
+          margin: 0;
         }
 
         .pt-chip {
@@ -247,6 +284,7 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
           border: 1px solid #80603D;
           border-radius: 6px;
           transition: background .25s ease, border-color .25s ease;
+          box-sizing: border-box;
         }
 
         .pt-name {
@@ -345,12 +383,6 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
           font-size: 14px;
           line-height: var(--pt-h);
         }
-
-        @media (prefers-reduced-motion: reduce) {
-          .pt-track.pt-running {
-            animation: none;
-          }
-        }
       `}</style>
 
       <div className="pt-bar">
@@ -358,12 +390,7 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
 
         <div className="pt-viewport" ref={viewportRef}>
           {prayerTimes ? (
-            <div
-              className={`pt-track ${
-                groupWidth > 0 ? "pt-running" : ""
-              }`}
-              style={trackStyle}
-            >
+            <div className="pt-track" ref={trackRef}>
               {Array.from({ length: copies }, (_, index) => (
                 <div
                   className="pt-sequence"
