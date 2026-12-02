@@ -1050,26 +1050,49 @@ export default function HomePage() {
           <IslamicTools />
 
           {/* Resources page ka link */}
-          <Link
-            href="/resources"
-            className="group relative mt-5 flex items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-br from-[#3F9A47] via-[#2F8F4A] to-[#1C6B33] p-4 text-white shadow-[0_14px_34px_-10px_rgba(28,107,51,0.6)] transition-all duration-300 hover:-translate-y-1 active:scale-[0.98]"
-            style={{ fontFamily: font, direction: "rtl" }}
-          >
-            <span className="absolute -top-8 -left-8 h-28 w-28 rounded-full bg-white/10" />
+          
+<Link
+  href="/resources"
+  className="group relative mt-5 flex items-center gap-4 overflow-hidden rounded-3xl border border-[#D9C58A]/40 bg-gradient-to-br from-[#263B35] via-[#1C302B] to-[#14231F] p-4 text-white shadow-[0_12px_30px_-10px_rgba(20,35,31,0.55)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_35px_-10px_rgba(20,35,31,0.7)] active:scale-[0.98]"
+  style={{ fontFamily: font, direction: "rtl" }}
+>
+  {/* Decorative Background */}
+  <span className="absolute -top-10 -left-8 h-32 w-32 rounded-full border border-[#D4AF37]/20" />
+  <span className="absolute -bottom-12 right-20 h-32 w-32 rounded-full bg-[#D4AF37]/5 blur-2xl" />
 
-            <span className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/20 ring-2 ring-[#F5D76E]/70">
-              <Library className="h-7 w-7 text-[#F5D76E]" />
-            </span>
+  {/* Icon */}
+  <span className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#D4AF37]/50 bg-[#D4AF37]/10 text-[#E5C66B] shadow-inner transition-all duration-300 group-hover:bg-[#D4AF37]/20">
+    <Library className="h-7 w-7" />
+  </span>
 
-            <div className="relative flex-1">
-              <p style={{ fontSize: "24px", lineHeight: "40px" }}>وسائل و مضامین</p>
-              <p className="text-white/85" style={{ fontSize: "15px", lineHeight: "26px" }}>
-                رسائل، مضامین، کتب اور خبریں دیکھیں
-              </p>
-            </div>
+  {/* Content */}
+  <div className="relative min-w-0 flex-1">
+    <span
+      className="mb-1 inline-block rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 px-2.5 text-[#E5C66B]"
+      style={{ fontSize: "13px", lineHeight: "23px" }}
+    >
+      علمی و دینی ذخیرہ
+    </span>
 
-            <ChevronLeft className="relative h-6 w-6 text-[#F5D76E] transition-transform duration-300 group-hover:-translate-x-1" />
-          </Link>
+    <p
+      className="text-white"
+      style={{ fontSize: "24px", lineHeight: "39px" }}
+    >
+      دینی وسائل و علمی مواد
+    </p>
+
+    <p
+      className="text-white/70"
+      style={{ fontSize: "15px", lineHeight: "26px" }}
+    >
+      اسلامی کتب، تحقیقی مضامین، رسائل اور علمی تحریریں
+    </p>
+  </div>
+
+  {/* Arrow */}
+  <ChevronLeft className="relative h-6 w-6 shrink-0 text-[#E5C66B] transition-transform duration-300 group-hover:-translate-x-1" />
+</Link>
+
         </div>
       </div>
 
