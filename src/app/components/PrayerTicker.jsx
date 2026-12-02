@@ -1,7 +1,7 @@
 
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 const font = "'Jameel Noori Nastaleeq', serif";
 
@@ -46,11 +46,63 @@ function PrayerItems({ times, nextPrayer }) {
 }
 
 export default function PrayerTicker({ prayerTimes, nextPrayer }) {
+  const viewportRef = useRef(null);
+  const sequenceRef = useRef(null);
+
+  const [groupWidth, setGroupWidth] = useState(0);
+  const [copies, setCopies] = useState(3);
+
+  useEffect(() => {
+    if (!prayerTimes) return;
+
+    const viewport = viewportRef.current;
+    const sequence = sequenceRef.current;
+
+    if (!viewport || !sequence) return;
+
+    const updateDimensions = () => {
+      const width = sequence.getBoundingClientRect().width;
+      const viewportWidth = viewport.getBoundingClientRect().width;
+
+      if (!width || !viewportWidth) return;
+
+      // Measure exact width of all five prayer buttons.
+      setGroupWidth(width);
+
+      // Add enough copies to ALWAYS cover the viewport.
+      const requiredCopies =
+        Math.ceil(viewportWidth / width) + 2;
+
+      setCopies(requiredCopies);
+    };
+
+    updateDimensions();
+
+    const observer = new ResizeObserver(updateDimensions);
+
+    observer.observe(viewport);
+    observer.observe(sequence);
+
+    window.addEventListener("resize", updateDimensions);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateDimensions);
+    };
+  }, [prayerTimes]);
+
+  // Constant scrolling speed: approximately 45 pixels per second.
+  const duration = groupWidth > 0 ? groupWidth / 45 : 18;
+
+  const trackStyle = {
+    "--pt-distance": `-${groupWidth}px`,
+    "--pt-duration": `${duration}s`,
+  };
+
   return (
     <div className="pt-root">
       <style>{`
         .pt-root {
-          --pt-speed: 18s;
           --pt-h: 32px;
           --pt-name: 15px;
           --pt-name-lh: 23px;
@@ -66,7 +118,6 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
 
         @media (min-width: 640px) {
           .pt-root {
-            --pt-speed: 22s;
             --pt-h: 34px;
             --pt-name: 16px;
             --pt-name-lh: 25px;
@@ -79,7 +130,6 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
 
         @media (min-width: 1024px) {
           .pt-root {
-            --pt-speed: 26s;
             --pt-h: 36px;
             --pt-name: 17px;
             --pt-name-lh: 26px;
@@ -159,17 +209,20 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
           align-items: center;
           width: max-content;
           flex-shrink: 0;
-          animation: ptScroll var(--pt-speed) linear infinite;
           will-change: transform;
+        }
+
+        .pt-track.pt-running {
+          animation: ptScroll var(--pt-duration) linear infinite;
         }
 
         @keyframes ptScroll {
           from {
-            transform: translateX(0);
+            transform: translate3d(0, 0, 0);
           }
 
           to {
-            transform: translateX(-50%);
+            transform: translate3d(var(--pt-distance), 0, 0);
           }
         }
 
@@ -294,7 +347,7 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .pt-track {
+          .pt-track.pt-running {
             animation: none;
           }
         }
@@ -303,22 +356,27 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
       <div className="pt-bar">
         <span className="pt-gold-top" />
 
-        <div className="pt-viewport">
+        <div className="pt-viewport" ref={viewportRef}>
           {prayerTimes ? (
-            <div className="pt-track">
-              <div className="pt-sequence">
-                <PrayerItems
-                  times={prayerTimes}
-                  nextPrayer={nextPrayer}
-                />
-              </div>
-
-              <div className="pt-sequence" aria-hidden="true">
-                <PrayerItems
-                  times={prayerTimes}
-                  nextPrayer={nextPrayer}
-                />
-              </div>
+            <div
+              className={`pt-track ${
+                groupWidth > 0 ? "pt-running" : ""
+              }`}
+              style={trackStyle}
+            >
+              {Array.from({ length: copies }, (_, index) => (
+                <div
+                  className="pt-sequence"
+                  key={index}
+                  ref={index === 0 ? sequenceRef : undefined}
+                  aria-hidden={index !== 0 ? "true" : undefined}
+                >
+                  <PrayerItems
+                    times={prayerTimes}
+                    nextPrayer={nextPrayer}
+                  />
+                </div>
+              ))}
             </div>
           ) : (
             <p className="pt-loading">
