@@ -40,7 +40,6 @@ function PrayerItems({ times, nextPrayer }) {
                 {to12(times?.[p.key])}
               </span>
             </span>
-
             <span className="pt-star">✦</span>
           </React.Fragment>
         );
@@ -55,9 +54,9 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
   const trackRef = useRef(null);
 
   const [groupWidth, setGroupWidth] = useState(0);
-  const [copies, setCopies] = useState(4);
+  const [copies, setCopies] = useState(6);
 
-  // Measure one complete set and calculate how many copies are needed.
+  // Measure the actual width of one complete prayer sequence.
   useEffect(() => {
     if (!prayerTimes) return;
 
@@ -66,84 +65,70 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
 
     if (!viewport || !sequence) return;
 
-    const updateDimensions = () => {
+    const measure = () => {
       const width = sequence.getBoundingClientRect().width;
       const viewportWidth = viewport.clientWidth;
 
       if (width <= 0 || viewportWidth <= 0) return;
 
-      setGroupWidth((oldWidth) =>
-        Math.abs(oldWidth - width) > 0.5 ? width : oldWidth
+      setGroupWidth((old) =>
+        Math.abs(old - width) > 0.5 ? width : old
       );
 
-      const requiredCopies =
-        Math.ceil(viewportWidth / width) + 2;
+      // Keep enough identical sequences to cover the viewport
+      // even when the animation is between two sequences.
+      const needed = Math.ceil(viewportWidth / width) + 2;
 
-      setCopies((oldCopies) =>
-        oldCopies === requiredCopies
-          ? oldCopies
-          : requiredCopies
-      );
+      setCopies((old) => old === needed ? old : needed);
     };
 
-    updateDimensions();
+    measure();
 
-    const observer = new ResizeObserver(updateDimensions);
-
+    const observer = new ResizeObserver(measure);
     observer.observe(viewport);
     observer.observe(sequence);
 
-    window.addEventListener("resize", updateDimensions);
+    window.addEventListener("resize", measure);
 
     return () => {
       observer.disconnect();
-      window.removeEventListener("resize", updateDimensions);
+      window.removeEventListener("resize", measure);
     };
   }, [Boolean(prayerTimes)]);
 
-  // Continuous animation using requestAnimationFrame.
+  // Seamless continuous movement.
   useEffect(() => {
     const track = trackRef.current;
 
-    if (!track || !groupWidth) return;
+    if (!track || groupWidth <= 0) return;
 
-    let animationId;
-    let previousTime = 0;
-    let offset = 0;
+    let frameId;
+    let lastTime = 0;
+    let position = 0;
 
-    const speed = 35; // Pixels per second
+    const speed = 35; // pixels per second
 
-    const animate = (currentTime) => {
-      if (!previousTime) {
-        previousTime = currentTime;
-      }
+    const move = (time) => {
+      if (lastTime === 0) lastTime = time;
 
-      const delta = Math.min(
-        (currentTime - previousTime) / 1000,
-        0.05
-      );
+      const delta = Math.min((time - lastTime) / 1000, 0.05);
+      lastTime = time;
 
-      previousTime = currentTime;
+      position += speed * delta;
 
-      offset += speed * delta;
-
-      // Reset exactly at one sequence width.
-      // The next identical sequence is already underneath.
-      if (offset >= groupWidth) {
-        offset %= groupWidth;
-      }
+      // Move by exactly one complete sequence width,
+      // then continue from the identical next sequence.
+      position = position % groupWidth;
 
       track.style.transform =
-        `translate3d(${-offset}px, 0, 0)`;
+        `translate3d(${-position}px, 0, 0)`;
 
-      animationId = requestAnimationFrame(animate);
+      frameId = requestAnimationFrame(move);
     };
 
-    animationId = requestAnimationFrame(animate);
+    frameId = requestAnimationFrame(move);
 
-    return () => {
-      cancelAnimationFrame(animationId);
-    };
+    return () => cancelAnimationFrame(frameId);
   }, [groupWidth]);
 
   return (
@@ -254,8 +239,8 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
         .pt-track {
           display: flex;
           align-items: center;
-          width: max-content;
           flex-shrink: 0;
+          width: max-content;
           gap: 0;
           will-change: transform;
           transform: translate3d(0, 0, 0);
@@ -283,7 +268,6 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
           background: #513A2B;
           border: 1px solid #80603D;
           border-radius: 6px;
-          transition: background .25s ease, border-color .25s ease;
           box-sizing: border-box;
         }
 
