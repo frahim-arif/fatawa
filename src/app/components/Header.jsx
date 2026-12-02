@@ -38,7 +38,7 @@ export default function Header() {
       <div
         className="absolute inset-0 opacity-10"
         style={{
-          backgroundImage: "url('/images/1943.jpg')",
+          backgroundImage: "url('/images/6134461.jpg')",
           backgroundSize: "cover",
           backgroundPosition: "center",
         }}
