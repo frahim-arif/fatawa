@@ -1,16 +1,69 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Layers, ArrowLeft, ChevronLeft } from "lucide-react";
+import {
+  BookOpen,
+  Layers,
+  ArrowLeft,
+  ChevronLeft,
+  ChevronDown,
+  ChevronUp,
+  Eye,
+} from "lucide-react";
 
-/* kitni books list me dikhani hain (baqi "تمام کتب دیکھیں" me) */
-const MAX_VISIBLE = 8;
+/* ek baar me kitni books dikhani hain */
+const PAGE_SIZE = 5;
 
 const URDU_FONT = "'Jameel Noori Nastaleeq', serif";
 
+/* ================= TABS ================= */
+
+const TABS = [
+  { key: "new", label: "نئی کتب" },
+  { key: "popular", label: "زیادہ پڑھی گئی کتب" },
+];
+
+/* ================= HELPERS ================= */
+
+/* "zyada padhi gayi" ke liye jo bhi count field aapke backend me ho */
+const getReads = (book) =>
+  Number(
+    book.views ?? book.reads ?? book.readCount ?? book.downloads ?? 0
+  ) || 0;
+
+/* naya pehle: createdAt ho to wo, warna Mongo _id (usme time hota hai) */
+const byNewest = (a, b) => {
+  if (a.createdAt && b.createdAt) {
+    return new Date(b.createdAt) - new Date(a.createdAt);
+  }
+  return String(b._id).localeCompare(String(a._id));
+};
+
+const getCover = (book) => {
+  if (book.image) return book.image;
+
+  let fileId = "";
+
+  if (book.pdf?.includes("/d/")) {
+    fileId = book.pdf.split("/d/")[1]?.split("/")[0];
+  } else if (book.pdf?.includes("id=")) {
+    try {
+      fileId = new URLSearchParams(book.pdf.split("?")[1]).get("id");
+    } catch {
+      fileId = "";
+    }
+  }
+
+  return fileId
+    ? `https://drive.google.com/thumbnail?id=${fileId}&sz=w400`
+    : "";
+};
+
 export default function LatestBooksList() {
   const [books, setBooks] = useState([]);
+  const [tab, setTab] = useState("new");
+  const [visible, setVisible] = useState(PAGE_SIZE);
 
   /* =====================================================
      SLOW GREEN BORDER ANIMATION
@@ -52,33 +105,31 @@ export default function LatestBooksList() {
       .catch(() => setBooks([]));
   }, []);
 
-  if (!books.length) return null;
-
   /* =====================================================
-     BOOK COVER
+     SORTED LISTS
   ===================================================== */
 
-  const getCover = (book) => {
-    if (book.image) return book.image;
+  const sortedBooks = useMemo(() => {
+    const newest = [...books].sort(byNewest);
 
-    let fileId = "";
-
-    if (book.pdf?.includes("/d/")) {
-      fileId = book.pdf.split("/d/")[1]?.split("/")[0];
-    } else if (book.pdf?.includes("id=")) {
-      try {
-        fileId = new URLSearchParams(book.pdf.split("?")[1]).get("id");
-      } catch {
-        fileId = "";
-      }
+    if (tab === "popular") {
+      /* sort stable hai, barabar reads par naya pehle rahega */
+      return [...newest].sort((a, b) => getReads(b) - getReads(a));
     }
 
-    return fileId
-      ? `https://drive.google.com/thumbnail?id=${fileId}&sz=w400`
-      : "";
+    return newest;
+  }, [books, tab]);
+
+  const switchTab = (key) => {
+    setTab(key);
+    setVisible(PAGE_SIZE); /* tab badalne par dobara 5 se shuru */
   };
 
-  const visibleBooks = books.slice(0, MAX_VISIBLE);
+  if (!books.length) return null;
+
+  const shownBooks = sortedBooks.slice(0, visible);
+  const hasMore = visible < sortedBooks.length;
+  const canCollapse = !hasMore && sortedBooks.length > PAGE_SIZE;
 
   /* =====================================================
      UI
@@ -97,13 +148,14 @@ export default function LatestBooksList() {
         "
       >
         {/* =================================================
-            HEADER (deep green band)
+            HEADER
         ================================================= */}
 
         <div
           className="
             relative
-            px-4
+            px-2
+            sm:px-4
             py-5
             text-center
             bg-gradient-to-b
@@ -126,12 +178,23 @@ export default function LatestBooksList() {
             "
           />
 
-          <div className="flex items-center justify-center gap-3">
-            <span className="h-px w-10 bg-[#12181F]/70" />
+          {/* ---------- [ LEFT BTN ]  ◆ icon ◆  [ RIGHT BTN ] ---------- */}
+          <div
+            dir="ltr"
+            className="flex items-center justify-center gap-2 sm:gap-3"
+          >
+            <TabButton
+              active={tab === "new"}
+              onClick={() => switchTab("new")}
+              label={TABS[0].label}
+            />
+
+            <span className="hidden sm:block h-px w-10 bg-[#E2C46B]/70" />
 
             <div
               className="
                 flex
+                shrink-0
                 items-center
                 justify-center
                 w-10
@@ -145,8 +208,28 @@ export default function LatestBooksList() {
               <BookOpen size={20} className="-rotate-45 text-[#E2C46B]" />
             </div>
 
-            <span className="h-px w-10 bg-[#E2C46B]/70" />
+            <span className="hidden sm:block h-px w-10 bg-[#E2C46B]/70" />
+
+            <TabButton
+              active={tab === "popular"}
+              onClick={() => switchTab("popular")}
+              label={TABS[1].label}
+            />
           </div>
+
+          <h2
+            className="mt-3 text-2xl font-bold text-white"
+            style={{ fontFamily: URDU_FONT, direction: "rtl" }}
+          >
+            {tab === "new" ? "تازہ ترین اسلامی کتب" : "سب سے زیادہ پڑھی گئی کتب"}
+          </h2>
+
+          <p
+            className="mt-1 text-xs text-[#DDF0DE]"
+            style={{ fontFamily: URDU_FONT, direction: "rtl" }}
+          >
+            اسلامی مطالعہ کے لیے منتخب کتب
+          </p>
         </div>
 
         {/* =================================================
@@ -154,14 +237,14 @@ export default function LatestBooksList() {
         ================================================= */}
 
         <ul className="flex flex-col gap-2 p-2 sm:p-3">
-          {visibleBooks.map((book) => {
+          {shownBooks.map((book) => {
             const cover = getCover(book);
+            const reads = getReads(book);
 
             return (
-              <li key={book._id}>
+              <li key={`${tab}-${book._id}`}>
                 <Link
                   href={`/books/${book._id}`}
-                  /* ltr + flex-row-reverse => pehla child (cover) RIGHT par */
                   dir="ltr"
                   className="
                     group
@@ -203,8 +286,7 @@ export default function LatestBooksList() {
                   />
 
                   {/* ---------- COVER (RIGHT) ---------- */}
-                  <div className="relative shrink-0 w-[58px] h-[80px] ml-1 mr-1">
-                    {/* animated green frame */}
+                  <div className="relative shrink-0 w-[58px] h-[80px] mx-1">
                     <div
                       className="
                         absolute
@@ -274,6 +356,17 @@ export default function LatestBooksList() {
                         {book.author}
                       </p>
                     )}
+
+                    {/* sirf "زیادہ پڑھی گئی" tab me, jab count maujood ho */}
+                    {tab === "popular" && reads > 0 && (
+                      <p
+                        className="mt-0.5 flex items-center justify-end gap-1 text-[11px] text-[#7B4B2A]"
+                        style={{ direction: "rtl" }}
+                      >
+                        <Eye size={12} />
+                        <span>{reads}</span>
+                      </p>
+                    )}
                   </div>
 
                   {/* ---------- ARROW (far LEFT) ---------- */}
@@ -306,10 +399,76 @@ export default function LatestBooksList() {
         </ul>
 
         {/* =================================================
-            VIEW ALL
+            MORE / LESS + VIEW ALL
         ================================================= */}
 
-        <div className="text-center px-3 pt-1 pb-5">
+        <div className="flex flex-wrap items-center justify-center gap-3 px-3 pt-1 pb-5">
+          {hasMore && (
+            <button
+              type="button"
+              onClick={() => setVisible((v) => v + PAGE_SIZE)}
+              className="
+                inline-flex
+                items-center
+                gap-2
+                border
+                border-[#E2C46B]
+                bg-gradient-to-b
+                from-[#8B5A33]
+                to-[#6B4226]
+                px-6
+                py-2
+                text-sm
+                text-white
+                shadow-[0_3px_12px_rgba(75,45,20,0.30)]
+                transition-all
+                duration-300
+                hover:from-[#9C6840]
+                hover:to-[#7B4B2A]
+                active:scale-[0.98]
+                focus-visible:outline
+                focus-visible:outline-2
+                focus-visible:outline-offset-2
+                focus-visible:outline-[#6B4226]
+              "
+              style={{ fontFamily: URDU_FONT, direction: "rtl" }}
+            >
+              <ChevronDown size={16} />
+              <span>مزید کتب</span>
+            </button>
+          )}
+
+          {canCollapse && (
+            <button
+              type="button"
+              onClick={() => setVisible(PAGE_SIZE)}
+              className="
+                inline-flex
+                items-center
+                gap-2
+                border
+                border-[#6B4226]
+                bg-[#F3E8DA]
+                px-6
+                py-2
+                text-sm
+                text-[#6B4226]
+                transition-all
+                duration-300
+                hover:bg-[#E9D8C2]
+                active:scale-[0.98]
+                focus-visible:outline
+                focus-visible:outline-2
+                focus-visible:outline-offset-2
+                focus-visible:outline-[#6B4226]
+              "
+              style={{ fontFamily: URDU_FONT, direction: "rtl" }}
+            >
+              <ChevronUp size={16} />
+              <span>کم دکھائیں</span>
+            </button>
+          )}
+
           <Link
             href="/books"
             className="
@@ -329,14 +488,11 @@ export default function LatestBooksList() {
               duration-300
               hover:bg-[#3F8A4B]
               hover:border-[#3F8A4B]
-              hover:shadow-[0_5px_16px_rgba(47,107,58,0.30)]
             "
             style={{ fontFamily: URDU_FONT, direction: "rtl" }}
           >
             <Layers size={16} />
-
             <span>تمام کتب دیکھیں</span>
-
             <ArrowLeft
               size={15}
               className="transition-transform duration-300 group-hover:-translate-x-1"
@@ -345,5 +501,46 @@ export default function LatestBooksList() {
         </div>
       </div>
     </section>
+  );
+}
+
+/* =====================================================
+   BROWN TAB BUTTON
+   active  = gehra brown + gold border
+   inactive = halka cream/brown
+===================================================== */
+
+function TabButton({ active, onClick, label }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`
+        min-w-0
+        border
+        px-2.5
+        sm:px-4
+        py-1.5
+        text-[12px]
+        sm:text-sm
+        leading-[1.9]
+        whitespace-nowrap
+        transition-all
+        duration-300
+        focus-visible:outline
+        focus-visible:outline-2
+        focus-visible:outline-offset-2
+        focus-visible:outline-[#E2C46B]
+        ${
+          active
+            ? "border-[#E2C46B] bg-gradient-to-b from-[#8B5A33] to-[#6B4226] text-white shadow-[0_3px_10px_rgba(0,0,0,0.30)]"
+            : "border-[#C9A57B] bg-[#F3E8DA] text-[#6B4226] hover:bg-[#E9D8C2]"
+        }
+      `}
+      style={{ fontFamily: URDU_FONT, direction: "rtl" }}
+    >
+      {label}
+    </button>
   );
 }
