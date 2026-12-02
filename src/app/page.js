@@ -899,50 +899,115 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* =================================================
+     
+{/* =================================================
+    NEXT PRAYER - PREMIUM DESIGN
+================================================= */}
+
+<div className="w-full px-3 mt-5 relative z-10">
+  <motion.div
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ duration: 0.6 }}
+    className="relative overflow-hidden rounded-2xl border border-[#C6DDBF] bg-gradient-to-br from-[#123D32] via-[#18513F] to-[#0D3028] shadow-[0_10px_30px_rgba(15,61,47,0.20)]"
+  >
+    {/* Decorative background */}
+    <div className="absolute -top-16 -right-12 w-44 h-44 rounded-full border border-[#D4AF37]/20" />
+    <div className="absolute -top-10 -right-6 w-32 h-32 rounded-full border border-[#D4AF37]/15" />
+    <div className="absolute -bottom-16 -left-10 w-40 h-40 rounded-full bg-[#D4AF37]/10 blur-2xl" />
+
+    {/* Golden top line */}
+    <div className="absolute top-0 left-8 right-8 h-[2px] bg-gradient-to-r from-transparent via-[#E4C47A] to-transparent" />
+
+    <div className="relative z-10 p-4 sm:p-5">
+
+      {/* Header */}
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-2">
+          <span className="flex items-center justify-center w-8 h-8 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#E8D29A]">
+            🕌
+          </span>
+
+          <span
+            className="text-[#E8D29A]"
+            style={{
+              fontFamily: font,
+              fontSize: "19px",
+              lineHeight: "28px",
+            }}
+          >
+            اگلی نماز
+          </span>
+        </div>
+
+        <span className="text-[10px] sm:text-xs tracking-[2px] text-[#D4AF37] font-semibold uppercase">
           NEXT PRAYER
-      ================================================= */}
+        </span>
+      </div>
 
-      <div className="w-full px-3 mt-4 relative z-10">
+      {/* Main content */}
+      <div className="flex items-center justify-between gap-3">
+
+        {/* Prayer name */}
+        <div className="text-right min-w-0">
+          <motion.h2
+            key={nextPrayer}
+            initial={{ opacity: 0, x: 12 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.4 }}
+            className="text-[#FFF8E8] drop-shadow-sm"
+            style={{
+              fontFamily: font,
+              fontSize: "clamp(30px, 7vw, 39px)",
+              lineHeight: "1.5",
+            }}
+          >
+            {nextPrayer}
+          </motion.h2>
+
+          <p className="text-[#D5E5D8]/70 text-[11px] sm:text-xs mt-1 tracking-wide">
+            نماز کے آغاز میں باقی وقت
+          </p>
+        </div>
+
+        {/* Countdown */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="relative overflow-hidden border border-[#C6E2C8] bg-white shadow-[0_8px_30px_rgba(0,0,0,0.08)] px-4 py-3"
+          key={countdown}
+          initial={{ scale: 0.96 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.3 }}
+          className="relative shrink-0 rounded-xl border border-[#E4C47A]/50 bg-gradient-to-br from-[#F4E5B9] to-[#D4AF73] px-3 sm:px-5 py-3 shadow-[0_5px_18px_rgba(0,0,0,0.18)]"
         >
-          <div className="absolute inset-0 bg-gradient-to-r from-[#75C178]/5 via-transparent to-[#75C178]/5" />
+          <div className="absolute inset-1 rounded-lg border border-white/30 pointer-events-none" />
 
-          <div className="flex items-center justify-between relative z-10">
-            <div className="text-right">
-              <p
-                className="text-[#333333]"
-                style={{ fontFamily: font, fontSize: "20px", lineHeight: "30px" }}
-              >
-                🕌 اگلی نماز
-              </p>
-              <h2
-                className="text-[#333333]"
-                style={{ fontFamily: font, fontSize: "30px", lineHeight: "40px" }}
-              >
-                {nextPrayer}
-              </h2>
-            </div>
+          <p className="relative text-center text-[9px] sm:text-[10px] font-bold tracking-[2px] text-[#624523] mb-1">
+            REMAINING
+          </p>
 
-            <motion.div
-              animate={{ opacity: [1, 0.7, 1] }}
-              transition={{ duration: 1.5, repeat: Infinity }}
-              className="bg-[#EAF5EA] border border-[#C6E2C8] px-4 py-2"
-            >
-              <span
-                className="text-[#333333] font-bold"
-                style={{ fontSize: "24px", letterSpacing: "2px" }}
-              >
-                {countdown}
-              </span>
-            </motion.div>
-          </div>
+          <span
+            className="relative block text-[#263B2C] font-bold text-center tabular-nums"
+            style={{
+              fontSize: "clamp(21px, 5.5vw, 29px)",
+              letterSpacing: "1px",
+              fontFamily: "Arial, sans-serif",
+            }}
+          >
+            {countdown}
+          </span>
         </motion.div>
       </div>
+
+      {/* Bottom decorative divider */}
+      <div className="flex items-center gap-2 mt-4">
+        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#D4AF37]/50" />
+        <span className="text-[#D4AF37] text-[10px]">✦</span>
+        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#D4AF37]/50" />
+      </div>
+
+    </div>
+  </motion.div>
+</div>
+
 
       {/* =================================================
           PEOPLE'S QUESTIONS BUTTON
