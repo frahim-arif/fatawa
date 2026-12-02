@@ -10,6 +10,14 @@ import {
   Clock,
   Loader2,
   Sparkles,
+  ArrowRight,
+  ChevronLeft,
+  Sunrise,
+  Sun,
+  Sunset,
+  Moon,
+  CloudSun,
+  Info,
 } from "lucide-react";
 
 const font = "'Jameel Noori Nastaleeq', serif";
@@ -20,11 +28,11 @@ const HIJRI_MONTHS = [
 ];
 
 const TOOLS = [
-  { id: "zakat", icon: Calculator, title: "زکوٰۃ کیلکولیٹر", subtitle: "زکوٰۃ معلوم کریں" },
-  { id: "mirath", icon: Scale, title: "میراث کیلکولیٹر", subtitle: "شرعی حصص معلوم کریں" },
-  { id: "hijri-date", icon: Calendar, title: "ہجری تاریخ", subtitle: "تاریخ تبدیل کریں" },
-  { id: "hijri-age", icon: Cake, title: "ہجری عمر", subtitle: "عمر معلوم کریں" },
-  { id: "prayer-times", icon: Clock, title: "نماز کے اوقات", subtitle: "اوقات دیکھیں" },
+  { id: "zakat", icon: Calculator, title: "زکوٰۃ کیلکولیٹر", subtitle: "زکوٰۃ معلوم کریں", grad: "from-[#7ED084] to-[#3F9A47]" },
+  { id: "mirath", icon: Scale, title: "میراث کیلکولیٹر", subtitle: "شرعی حصص معلوم کریں", grad: "from-[#F5D76E] to-[#C99A1E]" },
+  { id: "hijri-date", icon: Calendar, title: "ہجری تاریخ", subtitle: "تاریخ تبدیل کریں", grad: "from-[#5FC3A5] to-[#2A8F77]" },
+  { id: "hijri-age", icon: Cake, title: "ہجری عمر", subtitle: "عمر معلوم کریں", grad: "from-[#F0B27A] to-[#D4772C]" },
+  { id: "prayer-times", icon: Clock, title: "نماز کے اوقات", subtitle: "اوقات دیکھیں", grad: "from-[#8FD3A0] to-[#2F8F4A]" },
 ];
 
 /* ---------- helpers ---------- */
@@ -166,19 +174,17 @@ export default function IslamicTools() {
     }
   };
 
-  const handleToolClick = (id) => {
-    const next = activeTool === id ? null : id;
-    setActiveTool(next);
-
-    if (next) {
-      setTimeout(() => {
-        document.getElementById("tool-panel")?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-      }, 150);
-    }
+  const openTool = (id) => {
+    setActiveTool(id);
+    setTimeout(() => {
+      document.getElementById("tools-top")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 100);
   };
+
+  const closeTool = () => setActiveTool(null);
 
   /* ---------- panels ---------- */
 
@@ -187,7 +193,6 @@ export default function IslamicTools() {
       case "zakat":
         return (
           <>
-            <PanelHead icon={Calculator} title="زکوٰۃ کیلکولیٹر" desc="اپنے قابلِ زکوٰۃ مال کی مقدار درج کریں" />
             <div className="grid md:grid-cols-2 gap-4">
               <Field label="نقد رقم" value={cash} onChange={setCash} ph="مثلاً 100000" />
               <Field label="سونے کی موجودہ مالیت" value={gold} onChange={setGold} ph="مثلاً 200000" />
@@ -211,7 +216,7 @@ export default function IslamicTools() {
               <Result>
                 <Row label="کل اثاثہ" value={`₹${zakatResult.total.toLocaleString()}`} />
                 <Row label="قرض منہا کرنے کے بعد" value={`₹${zakatResult.net.toLocaleString()}`} />
-                <div className="border-t border-[#D4AF37]/40 mt-4 pt-4">
+                <div className="mt-4 rounded-2xl bg-white/80 border border-[#D4AF37]/40 p-4">
                   {zakatResult.belowNisab ? (
                     <p className="text-[#8a6d00]" style={{ fontSize: "19px", lineHeight: "34px" }}>
                       آپ کا مال نصاب سے کم ہے، اس لیے زکوٰۃ واجب نہیں۔
@@ -219,7 +224,7 @@ export default function IslamicTools() {
                   ) : (
                     <>
                       <p className="text-[#777]" style={{ fontSize: "16px" }}>اندازاً واجب زکوٰۃ</p>
-                      <p className="text-4xl font-bold text-[#333] mt-1">
+                      <p className="text-4xl font-bold text-[#2F8F4A] mt-1">
                         ₹{zakatResult.zakat.toLocaleString()}
                       </p>
                     </>
@@ -233,7 +238,6 @@ export default function IslamicTools() {
       case "mirath":
         return (
           <>
-            <PanelHead icon={Scale} title="میراث کیلکولیٹر" desc="ورثاء کی تفصیل درج کریں" />
             <div className="grid md:grid-cols-2 gap-4">
               <Check label="شوہر موجود ہے" checked={husband} onChange={setHusband} />
               <Field label="بیویوں کی تعداد" value={wife} onChange={setWife} ph="0" />
@@ -261,14 +265,13 @@ export default function IslamicTools() {
       case "hijri-date":
         return (
           <>
-            <PanelHead icon={Calendar} title="ہجری تاریخ کنورٹر" desc="عیسوی تاریخ کو ہجری تاریخ میں تبدیل کریں" />
             <DateField value={gregorianDate} onChange={setGregorianDate} />
             <GoButton onClick={convertToHijri}>ہجری تاریخ معلوم کریں</GoButton>
 
             {hijriResult && (
               <Result>
                 <p className="text-[#777]" style={{ fontSize: "16px" }}>ہجری تاریخ</p>
-                <p className="text-3xl font-bold text-[#63B56A] mt-2" style={{ lineHeight: "52px" }}>
+                <p className="text-3xl font-bold text-[#2F8F4A] mt-2" style={{ lineHeight: "52px" }}>
                   {hijriResult}
                 </p>
               </Result>
@@ -279,13 +282,12 @@ export default function IslamicTools() {
       case "hijri-age":
         return (
           <>
-            <PanelHead icon={Cake} title="ہجری عمر کیلکولیٹر" desc="اپنی تاریخ پیدائش درج کریں" />
             <DateField value={birthDate} onChange={setBirthDate} />
             <GoButton onClick={calculateAge}>عمر معلوم کریں</GoButton>
 
             {ageResult && (
               <Result>
-                <p className="font-bold text-[#63B56A]" style={{ fontSize: "22px", lineHeight: "40px" }}>
+                <p className="font-bold text-[#2F8F4A]" style={{ fontSize: "22px", lineHeight: "40px" }}>
                   {ageResult}
                 </p>
               </Result>
@@ -296,8 +298,6 @@ export default function IslamicTools() {
       case "prayer-times":
         return (
           <>
-            <PanelHead icon={Clock} title="نماز کے اوقات" desc="اپنے شہر کے اصل اوقات معلوم کریں" />
-
             <div className="grid grid-cols-2 gap-3">
               <TextField label="شہر (انگریزی)" value={city} onChange={setCity} ph="Guwahati" />
               <TextField label="ملک (انگریزی)" value={country} onChange={setCountry} ph="India" />
@@ -314,7 +314,7 @@ export default function IslamicTools() {
             </GoButton>
 
             {prayer?.error && (
-              <p className="mt-5 text-center text-red-600" style={{ fontSize: "18px" }}>
+              <p className="mt-5 rounded-2xl bg-red-50 border border-red-100 p-3 text-center text-red-600" style={{ fontSize: "18px" }}>
                 {prayer.error}
               </p>
             )}
@@ -325,12 +325,12 @@ export default function IslamicTools() {
                   {prayer.city}
                 </p>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                  <PrayerCard name="فجر" time={to12(prayer.t.Fajr)} />
-                  <PrayerCard name="طلوعِ آفتاب" time={to12(prayer.t.Sunrise)} />
-                  <PrayerCard name="ظہر" time={to12(prayer.t.Dhuhr)} />
-                  <PrayerCard name="عصر" time={to12(prayer.t.Asr)} />
-                  <PrayerCard name="مغرب" time={to12(prayer.t.Maghrib)} />
-                  <PrayerCard name="عشاء" time={to12(prayer.t.Isha)} />
+                  <PrayerCard icon={Moon} name="فجر" time={to12(prayer.t.Fajr)} />
+                  <PrayerCard icon={Sunrise} name="طلوعِ آفتاب" time={to12(prayer.t.Sunrise)} />
+                  <PrayerCard icon={Sun} name="ظہر" time={to12(prayer.t.Dhuhr)} />
+                  <PrayerCard icon={CloudSun} name="عصر" time={to12(prayer.t.Asr)} />
+                  <PrayerCard icon={Sunset} name="مغرب" time={to12(prayer.t.Maghrib)} />
+                  <PrayerCard icon={Moon} name="عشاء" time={to12(prayer.t.Isha)} />
                 </div>
                 <p className="text-center text-gray-400 mt-3" style={{ fontSize: "14px" }}>
                   طریقہ: کراچی (حنفی)
@@ -345,149 +345,134 @@ export default function IslamicTools() {
     }
   };
 
+  const current = TOOLS.find((t) => t.id === activeTool);
+
   /* ---------- render ---------- */
 
   return (
     <section
+      id="tools-top"
       dir="rtl"
-      className="relative overflow-hidden border border-[#C6E2C8] bg-[#F5FAF5] px-3 sm:px-5 py-8 md:py-10"
-      style={{ fontFamily: font }}
+      className="relative overflow-hidden rounded-[2rem] border border-[#D6EBD8] bg-gradient-to-b from-[#F5FAF5] to-[#E6F3E7] px-3 sm:px-5 py-6 md:py-8 shadow-[0_20px_50px_-20px_rgba(40,122,53,0.35)]"
+      style={{ fontFamily: font, scrollMarginTop: "70px" }}
     >
-      {/* star pattern */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-[0.07]"
-        style={{
-          backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M22 2 L27 15 L40 10 L33 22 L40 34 L27 29 L22 42 L17 29 L4 34 L11 22 L4 10 L17 15 Z' fill='none' stroke='%2375C178' stroke-width='1'/%3E%3C/svg%3E\")",
-        }}
-      />
-      <div
-        className="absolute top-0 left-0 right-0 h-[3px]"
-        style={{ background: "linear-gradient(90deg, transparent, #D4AF37, transparent)" }}
-      />
+      <AnimatePresence mode="wait" initial={false}>
+        {!activeTool ? (
+          /* ================= HOME SCREEN ================= */
+          <motion.div
+            key="home"
+            initial={{ opacity: 0, x: -24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -24 }}
+            transition={{ duration: 0.25 }}
+          >
+            {/* Banner */}
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#3F9A47] via-[#2F8F4A] to-[#1C6B33] p-5 md:p-7 text-white shadow-[0_14px_34px_-10px_rgba(28,107,51,0.6)]">
+              <span className="absolute -top-10 -left-10 h-36 w-36 rounded-full bg-white/10" />
+              <span className="absolute -bottom-14 left-16 h-40 w-40 rounded-full bg-[#F5D76E]/15" />
 
-      {/* HEADER */}
-      <div className="relative text-center mb-8">
-        <motion.div
-          initial={{ scale: 0.6, opacity: 0 }}
-          whileInView={{ scale: 1, opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ type: "spring", stiffness: 200, damping: 14 }}
-          className="relative mx-auto mb-4 w-16 h-16 flex items-center justify-center bg-white border-2 border-[#D4AF37] rounded-full shadow-[0_8px_24px_rgba(117,193,120,0.25)]"
-        >
-          <Sparkles className="w-8 h-8 text-[#63B56A]" />
-        </motion.div>
+              <div className="relative flex items-center gap-4">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/20 ring-2 ring-[#F5D76E]/70 backdrop-blur">
+                  <Sparkles className="h-7 w-7 text-[#F5D76E]" />
+                </span>
+                <div>
+                  <h2 style={{ fontSize: "30px", lineHeight: "50px" }}>اسلامی سہولیات</h2>
+                  <p className="text-white/85" style={{ fontSize: "17px", lineHeight: "30px" }}>
+                    روزمرہ ضروریات کے لیے مفید اسلامی ٹولز
+                  </p>
+                </div>
+              </div>
+            </div>
 
-        <div className="flex items-center justify-center gap-3">
-          <span className="hidden sm:block w-14 h-px bg-[#D4AF37]" />
-          <h2 className="text-[#333]" style={{ fontSize: "34px", lineHeight: "56px" }}>
-            اسلامی سہولیات
-          </h2>
-          <span className="hidden sm:block w-14 h-px bg-[#D4AF37]" />
-        </div>
-        <p className="text-[#63B56A]" style={{ fontSize: "18px", lineHeight: "32px" }}>
-          روزمرہ ضروریات کے لیے مفید اسلامی ٹولز
-        </p>
-      </div>
+            {/* App tiles */}
+            <div className="mt-5 grid grid-cols-2 lg:grid-cols-5 gap-3 max-w-5xl mx-auto">
+              {TOOLS.map((tool, i) => {
+                const Icon = tool.icon;
+                const lastOdd = i === TOOLS.length - 1;
+                return (
+                  <motion.button
+                    key={tool.id}
+                    type="button"
+                    onClick={() => openTool(tool.id)}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className={`group relative flex flex-col items-center rounded-3xl border border-white bg-white p-4 pt-5 text-center shadow-[0_8px_24px_-8px_rgba(40,122,53,0.25)] transition-shadow hover:shadow-[0_14px_30px_-8px_rgba(40,122,53,0.4)] ${
+                      lastOdd ? "col-span-2 lg:col-span-1" : ""
+                    }`}
+                  >
+                    <span
+                      className={`flex h-16 w-16 items-center justify-center rounded-[1.4rem] bg-gradient-to-br ${tool.grad} text-white shadow-[0_8px_18px_-6px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3`}
+                    >
+                      <Icon size={30} strokeWidth={2} />
+                    </span>
+                    <p className="mt-3 text-[#2B2B2B]" style={{ fontSize: "20px", lineHeight: "34px" }}>
+                      {tool.title}
+                    </p>
+                    <p className="text-[#888]" style={{ fontSize: "14px", lineHeight: "24px" }}>
+                      {tool.subtitle}
+                    </p>
+                  </motion.button>
+                );
+              })}
+            </div>
 
-      {/* TOOL CARDS */}
-      <div className="relative grid grid-cols-2 lg:grid-cols-5 gap-3 max-w-5xl mx-auto">
-        {TOOLS.map((tool, i) => {
-          const Icon = tool.icon;
-          const active = activeTool === tool.id;
-          const lastOdd = i === TOOLS.length - 1;
+            {/* Note */}
+            <div className="mt-5 max-w-3xl mx-auto flex items-start gap-3 rounded-2xl border border-[#D6EBD8] bg-white/80 p-4 text-[#666]" style={{ fontSize: "15px", lineHeight: "28px" }}>
+              <Info className="mt-1 h-5 w-5 shrink-0 text-[#C99A1E]" />
+              <p>
+                ان ٹولز کا مقصد عمومی معلومات اور سہولت فراہم کرنا ہے۔ زکوٰۃ اور میراث کے حتمی شرعی حکم کے لیے مستند علماء کرام سے رجوع کریں۔
+              </p>
+            </div>
+          </motion.div>
+        ) : (
+          /* ================= TOOL SCREEN ================= */
+          <motion.div
+            key={activeTool}
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 24 }}
+            transition={{ duration: 0.25 }}
+            className="max-w-3xl mx-auto"
+          >
+            {/* App bar */}
+            <div className="flex items-center gap-3 rounded-3xl bg-white p-3 shadow-[0_8px_24px_-8px_rgba(40,122,53,0.25)]">
+              <button
+                type="button"
+                onClick={closeTool}
+                aria-label="واپس"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EEF7EE] text-[#287A35] transition active:scale-90 hover:bg-[#DFF0E0]"
+              >
+                <ArrowRight className="h-5 w-5" />
+              </button>
 
-          return (
-            <motion.button
-              key={tool.id}
-              type="button"
-              onClick={() => handleToolClick(tool.id)}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.06 }}
-              whileHover={{ y: -4 }}
-              whileTap={{ scale: 0.97 }}
-              className={`relative overflow-hidden text-right p-4 border transition-colors duration-300 ${
-                lastOdd ? "col-span-2 lg:col-span-1" : ""
-              } ${
-                active
-                  ? "bg-[#75C178] border-[#D4AF37] shadow-[0_10px_28px_rgba(99,181,106,0.4)]"
-                  : "bg-white border-[#C6E2C8] hover:border-[#75C178] shadow-[0_5px_18px_rgba(0,0,0,0.07)]"
-              }`}
-            >
               <span
-                className={`absolute top-0 right-0 h-[3px] bg-[#D4AF37] transition-all duration-300 ${
-                  active ? "w-full" : "w-10"
-                }`}
-              />
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${current.grad} text-white`}
+              >
+                <current.icon size={22} />
+              </span>
 
-              <div className="flex items-center justify-between mb-3">
-                <span
-                  className={`flex items-center justify-center w-12 h-12 rounded-full border-2 transition-colors ${
-                    active
-                      ? "bg-white border-[#D4AF37] text-[#63B56A]"
-                      : "bg-[#EAF5EA] border-[#C6E2C8] text-[#63B56A]"
-                  }`}
-                >
-                  <Icon size={24} />
-                </span>
-                <span
-                  className={`text-[10px] tracking-[2px] ${
-                    active ? "text-white/80" : "text-[#D4AF37]"
-                  }`}
-                  style={{ fontFamily: "sans-serif" }}
-                >
-                  TOOL
-                </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[#2B2B2B]" style={{ fontSize: "22px", lineHeight: "36px" }}>
+                  {current.title}
+                </p>
+                <p className="truncate text-[#888]" style={{ fontSize: "14px", lineHeight: "22px" }}>
+                  {current.subtitle}
+                </p>
               </div>
 
-              <p
-                className={active ? "text-white" : "text-[#333]"}
-                style={{ fontSize: "21px", lineHeight: "36px" }}
-              >
-                {tool.title}
-              </p>
-              <p
-                className={active ? "text-white/90" : "text-[#777]"}
-                style={{ fontSize: "15px", lineHeight: "26px" }}
-              >
-                {tool.subtitle}
-              </p>
-            </motion.button>
-          );
-        })}
-      </div>
+              <ChevronLeft className="h-5 w-5 text-[#D4AF37]" />
+            </div>
 
-      {/* ACTIVE PANEL */}
-      <div id="tool-panel" className="relative max-w-3xl mx-auto mt-6" style={{ scrollMarginTop: "80px" }}>
-        <AnimatePresence mode="wait">
-          {activeTool && (
-            <motion.div
-              key={activeTool}
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.3 }}
-              className="relative bg-white border border-[#C6E2C8] shadow-[0_12px_36px_rgba(0,0,0,0.1)] p-5 md:p-8"
-              style={{ borderTop: "4px solid #D4AF37" }}
-            >
+            {/* Content card */}
+            <div className="mt-4 overflow-hidden rounded-3xl border border-white bg-white p-5 md:p-7 shadow-[0_14px_36px_-12px_rgba(0,0,0,0.18)]">
+              <div className="-mx-5 -mt-5 md:-mx-7 md:-mt-7 mb-5 h-1.5 bg-gradient-to-l from-transparent via-[#D4AF37] to-transparent" />
               {renderPanel()}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
-      {/* NOTE */}
-      <div className="relative max-w-3xl mx-auto mt-6">
-        <div
-          className="bg-[#EAF5EA] border border-[#C6E2C8] p-4 text-center text-[#666]"
-          style={{ fontSize: "16px", lineHeight: "30px" }}
-        >
-          <span className="text-[#B08D2C]">اہم نوٹ: </span>
-          ان ٹولز کا مقصد عمومی معلومات اور سہولت فراہم کرنا ہے۔ زکوٰۃ اور میراث کے حتمی شرعی حکم کے لیے مستند علماء کرام سے رجوع کریں۔
-        </div>
-      </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
@@ -496,28 +481,12 @@ export default function IslamicTools() {
    SMALL PARTS
 ===================================================== */
 
-function PanelHead({ icon: Icon, title, desc }) {
-  return (
-    <div className="text-center mb-7">
-      <div className="flex items-center justify-center gap-3 mb-2">
-        <span className="hidden sm:block w-10 h-px bg-[#D4AF37]" />
-        <span className="flex items-center justify-center w-14 h-14 rounded-full bg-[#EAF5EA] border-2 border-[#D4AF37] text-[#63B56A]">
-          <Icon size={28} />
-        </span>
-        <span className="hidden sm:block w-10 h-px bg-[#D4AF37]" />
-      </div>
-      <p className="text-[#333]" style={{ fontSize: "28px", lineHeight: "48px" }}>{title}</p>
-      <p className="text-[#777]" style={{ fontSize: "17px", lineHeight: "30px" }}>{desc}</p>
-    </div>
-  );
-}
-
 const inputCls =
-  "w-full border border-[#C6E2C8] bg-[#F5FAF5] text-[#333] px-4 py-3 outline-none focus:border-[#75C178] focus:ring-4 focus:ring-[#75C178]/15 focus:bg-white transition";
+  "w-full rounded-2xl border border-[#D6EBD8] bg-[#F5FAF5] text-[#333] px-4 py-3.5 outline-none transition focus:border-[#75C178] focus:bg-white focus:ring-4 focus:ring-[#75C178]/20";
 
 function Label({ children }) {
   return (
-    <label className="block text-[#3f8f46] mb-1" style={{ fontSize: "18px", lineHeight: "32px" }}>
+    <label className="block text-[#3f8f46] mb-1 pr-1" style={{ fontSize: "17px", lineHeight: "30px" }}>
       {children}
     </label>
   );
@@ -569,10 +538,10 @@ function DateField({ value, onChange }) {
 function Check({ label, checked, onChange }) {
   return (
     <label
-      className={`flex items-center gap-3 border p-4 cursor-pointer transition ${
+      className={`flex items-center gap-3 rounded-2xl border p-4 cursor-pointer transition ${
         checked
           ? "bg-[#EAF5EA] border-[#75C178]"
-          : "bg-[#F5FAF5] border-[#C6E2C8] hover:border-[#75C178]"
+          : "bg-[#F5FAF5] border-[#D6EBD8] hover:border-[#75C178]"
       }`}
       style={{ fontSize: "19px" }}
     >
@@ -580,7 +549,7 @@ function Check({ label, checked, onChange }) {
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="w-5 h-5 accent-[#75C178]"
+        className="h-5 w-5 rounded-md accent-[#2F8F4A]"
       />
       {label}
     </label>
@@ -593,14 +562,9 @@ function GoButton({ onClick, children, disabled }) {
       type="button"
       onClick={onClick}
       disabled={disabled}
-      whileTap={{ scale: 0.98 }}
-      className="w-full mt-6 py-3 text-white bg-[#75C178] hover:bg-[#63B56A] disabled:opacity-70 transition-colors"
-      style={{
-        fontSize: "22px",
-        lineHeight: "38px",
-        borderBottom: "3px solid #D4AF37",
-        boxShadow: "0 8px 22px rgba(117,193,120,0.3)",
-      }}
+      whileTap={{ scale: 0.97 }}
+      className="mt-6 w-full rounded-2xl border border-[#D4AF37]/60 bg-gradient-to-br from-[#4DB158] via-[#2F8F4A] to-[#1C6B33] py-3.5 text-white shadow-[0_10px_24px_-8px_rgba(28,107,51,0.7),inset_0_1px_0_rgba(255,255,255,0.3)] transition hover:brightness-110 disabled:opacity-70"
+      style={{ fontSize: "22px", lineHeight: "38px" }}
     >
       {children}
     </motion.button>
@@ -612,7 +576,7 @@ function Result({ children }) {
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="mt-6 bg-[#EAF5EA] border border-[#C6E2C8] p-5 text-center"
+      className="mt-6 rounded-3xl border border-[#C6E2C8] bg-gradient-to-br from-[#EAF5EA] to-[#F7FBF1] p-5 text-center"
     >
       {children}
     </motion.div>
@@ -622,16 +586,19 @@ function Result({ children }) {
 function Row({ label, value }) {
   return (
     <p className="text-[#666] mt-2" style={{ fontSize: "19px", lineHeight: "34px" }}>
-      {label}: <span className="font-bold text-[#63B56A] mr-2">{value}</span>
+      {label}: <span className="font-bold text-[#2F8F4A] mr-2">{value}</span>
     </p>
   );
 }
 
-function PrayerCard({ name, time }) {
+function PrayerCard({ icon: Icon, name, time }) {
   return (
-    <div className="bg-[#F5FAF5] border border-[#C6E2C8] p-4 text-center hover:border-[#D4AF37] hover:bg-[#EAF5EA] transition">
-      <p className="text-[#777]" style={{ fontSize: "18px", lineHeight: "30px" }}>{name}</p>
-      <p className="text-xl font-bold text-[#63B56A] mt-1" style={{ fontFamily: "sans-serif" }}>
+    <div className="flex flex-col items-center rounded-2xl border border-[#D6EBD8] bg-[#F5FAF5] p-4 text-center transition hover:border-[#D4AF37] hover:bg-[#EAF5EA]">
+      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#2F8F4A] shadow-sm">
+        <Icon size={20} />
+      </span>
+      <p className="mt-2 text-[#777]" style={{ fontSize: "18px", lineHeight: "30px" }}>{name}</p>
+      <p className="text-xl font-bold text-[#2F8F4A]" style={{ fontFamily: "sans-serif" }}>
         {time}
       </p>
     </div>
