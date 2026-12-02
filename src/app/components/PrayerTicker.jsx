@@ -94,7 +94,7 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
           width: 100%;
           height: var(--pt-h);
           overflow: hidden;
-          background: #32d3df;
+          background: #00BFFF;
           border-top: 1px solid #80603D;
           border-bottom: 1px solid #80603D;
           box-shadow: 0 2px 8px rgba(59, 41, 32, 0.18);
