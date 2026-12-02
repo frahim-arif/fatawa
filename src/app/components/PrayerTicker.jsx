@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -45,14 +46,14 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
     <div className="pt-root">
       <style>{`
         .pt-root {
-          --pt-speed: 14s;
-          --pt-h: 40px;
-          --pt-name: 17px;
-          --pt-name-lh: 28px;
-          --pt-time: 12.5px;
-          --pt-pad: 10px;
-          --pt-gap: 6px;
-          --pt-star-gap: 9px;
+          --pt-speed: 10s;
+          --pt-h: 32px;
+          --pt-name: 15px;
+          --pt-name-lh: 23px;
+          --pt-time: 11px;
+          --pt-pad: 7px;
+          --pt-gap: 5px;
+          --pt-star-gap: 6px;
 
           position: relative;
           z-index: 10;
@@ -61,27 +62,27 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
 
         @media (min-width: 640px) {
           .pt-root {
-            --pt-speed: 20s;
-            --pt-h: 44px;
-            --pt-name: 19px;
-            --pt-name-lh: 30px;
-            --pt-time: 14px;
-            --pt-pad: 14px;
-            --pt-gap: 8px;
-            --pt-star-gap: 12px;
+            --pt-speed: 13s;
+            --pt-h: 34px;
+            --pt-name: 16px;
+            --pt-name-lh: 25px;
+            --pt-time: 12px;
+            --pt-pad: 10px;
+            --pt-gap: 6px;
+            --pt-star-gap: 9px;
           }
         }
 
         @media (min-width: 1024px) {
           .pt-root {
-            --pt-speed: 26s;
-            --pt-h: 46px;
-            --pt-name: 20px;
-            --pt-name-lh: 32px;
-            --pt-time: 15px;
-            --pt-pad: 16px;
-            --pt-gap: 10px;
-            --pt-star-gap: 16px;
+            --pt-speed: 16s;
+            --pt-h: 36px;
+            --pt-name: 17px;
+            --pt-name-lh: 26px;
+            --pt-time: 12px;
+            --pt-pad: 12px;
+            --pt-gap: 7px;
+            --pt-star-gap: 11px;
           }
         }
 
@@ -93,10 +94,10 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
           width: 100%;
           height: var(--pt-h);
           overflow: hidden;
-          background: #ffffff;
-          border-top: 1px solid #C6E2C8;
-          border-bottom: 1px solid #C6E2C8;
-          box-shadow: 0 2px 10px rgba(117, 193, 120, 0.08);
+          background: #3B2920;
+          border-top: 1px solid #80603D;
+          border-bottom: 1px solid #80603D;
+          box-shadow: 0 2px 8px rgba(59, 41, 32, 0.18);
         }
 
         .pt-gold-top {
@@ -104,9 +105,14 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
           top: 0;
           left: 0;
           right: 0;
-          height: 2px;
+          height: 1px;
           z-index: 3;
-          background: linear-gradient(90deg, transparent, #D4AF37, transparent);
+          background: linear-gradient(
+            90deg,
+            transparent,
+            #E4C47A,
+            transparent
+          );
         }
 
         .pt-gold-bottom {
@@ -114,8 +120,8 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
           bottom: 0;
           left: 50%;
           transform: translateX(-50%);
-          width: 70px;
-          height: 2px;
+          width: 55px;
+          height: 1px;
           z-index: 3;
           background: #D4AF37;
         }
@@ -126,8 +132,20 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
           overflow: hidden;
           display: flex;
           align-items: center;
-          -webkit-mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 16px), transparent);
-          mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 16px), transparent);
+          -webkit-mask-image: linear-gradient(
+            to right,
+            transparent,
+            #000 20px,
+            #000 calc(100% - 12px),
+            transparent
+          );
+          mask-image: linear-gradient(
+            to right,
+            transparent,
+            #000 20px,
+            #000 calc(100% - 12px),
+            transparent
+          );
         }
 
         .pt-track {
@@ -144,7 +162,7 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
 
         @keyframes ptScroll {
           from { transform: translateX(0); }
-          to   { transform: translateX(-50%); }
+          to { transform: translateX(-50%); }
         }
 
         .pt-group {
@@ -161,16 +179,17 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
           gap: var(--pt-gap);
           direction: rtl;
           white-space: nowrap;
-          margin: 3px 0;
+          margin: 2px 0;
           padding: 0 var(--pt-pad);
-          background: #F5FAF5;
-          border: 1px solid #C6E2C8;
+          background: #513A2B;
+          border: 1px solid #80603D;
+          border-radius: 6px;
           transition: background .25s ease, border-color .25s ease;
         }
 
         .pt-name {
           font-family: ${font};
-          color: #3f8f46;
+          color: #E8D4A5;
           font-size: var(--pt-name);
           line-height: var(--pt-name-lh);
         }
@@ -178,28 +197,28 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
         .pt-time {
           direction: ltr;
           font-family: Arial, Helvetica, sans-serif;
-          color: #333333;
+          color: #FFF8E9;
           font-size: var(--pt-time);
           font-weight: 700;
-          letter-spacing: 0.3px;
+          letter-spacing: 0.2px;
         }
 
         .pt-next {
-          background: #75C178;
-          border-color: #D4AF37;
-          box-shadow: 0 3px 10px rgba(117, 193, 120, 0.35);
+          background: #D4AF37;
+          border-color: #F5DE9B;
+          box-shadow: 0 2px 8px rgba(212, 175, 55, 0.25);
         }
 
         .pt-next .pt-name,
         .pt-next .pt-time {
-          color: #ffffff;
+          color: #332218;
         }
 
         .pt-star {
           flex-shrink: 0;
           margin: 0 var(--pt-star-gap);
           color: #D4AF37;
-          font-size: 11px;
+          font-size: 9px;
         }
 
         .pt-label {
@@ -208,36 +227,36 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
           flex-shrink: 0;
           display: flex;
           align-items: center;
-          gap: 6px;
+          gap: 5px;
           direction: rtl;
-          padding: 0 8px;
-          background: #ffffff;
-          border-left: 1px solid #C6E2C8;
+          padding: 0 7px;
+          background: #302119;
+          border-left: 1px solid #80603D;
         }
 
         .pt-icon {
           display: flex;
           align-items: center;
           justify-content: center;
-          width: 26px;
-          height: 26px;
-          border-radius: 9999px;
-          font-size: 13px;
-          background: #EAF5EA;
-          border: 1px solid #C6E2C8;
+          width: 23px;
+          height: 23px;
+          border-radius: 50%;
+          font-size: 12px;
+          background: #513A2B;
+          border: 1px solid #B18B49;
         }
 
         .pt-label-text {
           display: none;
           font-family: ${font};
-          color: #63B56A;
-          font-size: 17px;
-          line-height: 28px;
+          color: #E4C47A;
+          font-size: 15px;
+          line-height: 24px;
         }
 
         @media (min-width: 640px) {
-          .pt-label { padding: 0 14px; gap: 8px; }
-          .pt-icon { width: 28px; height: 28px; font-size: 14px; }
+          .pt-label { padding: 0 11px; gap: 7px; }
+          .pt-icon { width: 25px; height: 25px; }
           .pt-label-text { display: block; }
         }
 
@@ -248,8 +267,8 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
           text-align: center;
           direction: rtl;
           font-family: ${font};
-          color: #63B56A;
-          font-size: 16px;
+          color: #E4C47A;
+          font-size: 14px;
           line-height: var(--pt-h);
         }
 
@@ -273,7 +292,9 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
               <PrayerGroup times={prayerTimes} nextPrayer={nextPrayer} hidden />
             </div>
           ) : (
-            <p className="pt-loading">نماز کے اوقات لوڈ ہو رہے ہیں...</p>
+            <p className="pt-loading">
+              نماز کے اوقات لوڈ ہو رہے ہیں...
+            </p>
           )}
         </div>
 
