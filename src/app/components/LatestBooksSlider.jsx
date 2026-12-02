@@ -127,7 +127,7 @@ export default function LatestBooksList() {
           />
 
           <div className="flex items-center justify-center gap-3">
-            <span className="h-px w-10 bg-[#E2C46B]/70" />
+            <span className="h-px w-10 bg-[#12181F]/70" />
 
             <div
               className="
@@ -147,20 +147,6 @@ export default function LatestBooksList() {
 
             <span className="h-px w-10 bg-[#E2C46B]/70" />
           </div>
-
-          <h2
-            className="mt-3 text-2xl font-bold text-white"
-            style={{ fontFamily: URDU_FONT, direction: "rtl" }}
-          >
-            تازہ ترین اسلامی کتب
-          </h2>
-
-          <p
-            className="mt-1 text-xs text-[#DDF0DE]"
-            style={{ fontFamily: URDU_FONT, direction: "rtl" }}
-          >
-            اسلامی مطالعہ کے لیے منتخب کتب
-          </p>
         </div>
 
         {/* =================================================
