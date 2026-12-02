@@ -1,13 +1,16 @@
-
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Layers, ArrowLeft } from "lucide-react";
+import { BookOpen, Layers, ArrowLeft, ChevronLeft } from "lucide-react";
 
-export default function LatestBooksSlider() {
+/* kitni books list me dikhani hain (baqi "تمام کتب دیکھیں" me) */
+const MAX_VISIBLE = 8;
+
+const URDU_FONT = "'Jameel Noori Nastaleeq', serif";
+
+export default function LatestBooksList() {
   const [books, setBooks] = useState([]);
-  const sliderRef = useRef(null);
 
   /* =====================================================
      SLOW GREEN BORDER ANIMATION
@@ -18,26 +21,16 @@ export default function LatestBooksSlider() {
 
     style.innerHTML = `
       @keyframes slow-spin {
-        from {
-          transform: rotate(0deg);
-        }
-
-        to {
-          transform: rotate(360deg);
-        }
+        from { transform: rotate(0deg); }
+        to   { transform: rotate(360deg); }
       }
 
       .animate-slow-spin {
         animation: slow-spin 10s linear infinite;
       }
 
-      .books-scroll::-webkit-scrollbar {
-        display: none;
-      }
-
-      .books-scroll {
-        -ms-overflow-style: none;
-        scrollbar-width: none;
+      @media (prefers-reduced-motion: reduce) {
+        .animate-slow-spin { animation: none; }
       }
     `;
 
@@ -59,41 +52,6 @@ export default function LatestBooksSlider() {
       .catch(() => setBooks([]));
   }, []);
 
-  /* =====================================================
-     AUTO SLIDER
-  ===================================================== */
-
-  useEffect(() => {
-    const slider = sliderRef.current;
-
-    if (!slider || books.length <= 4) return;
-
-    const timer = setInterval(() => {
-      const cardWidth = slider.clientWidth / 4;
-
-      if (
-        slider.scrollLeft + slider.clientWidth >=
-        slider.scrollWidth - 5
-      ) {
-        slider.scrollTo({
-          left: 0,
-          behavior: "smooth",
-        });
-      } else {
-        slider.scrollBy({
-          left: cardWidth,
-          behavior: "smooth",
-        });
-      }
-    }, 2500);
-
-    return () => clearInterval(timer);
-  }, [books]);
-
-  /* =====================================================
-     NO BOOKS
-  ===================================================== */
-
   if (!books.length) return null;
 
   /* =====================================================
@@ -106,14 +64,10 @@ export default function LatestBooksSlider() {
     let fileId = "";
 
     if (book.pdf?.includes("/d/")) {
-      fileId = book.pdf
-        .split("/d/")[1]
-        ?.split("/")[0];
+      fileId = book.pdf.split("/d/")[1]?.split("/")[0];
     } else if (book.pdf?.includes("id=")) {
       try {
-        fileId = new URLSearchParams(
-          book.pdf.split("?")[1]
-        ).get("id");
+        fileId = new URLSearchParams(book.pdf.split("?")[1]).get("id");
       } catch {
         fileId = "";
       }
@@ -124,11 +78,7 @@ export default function LatestBooksSlider() {
       : "";
   };
 
-  /* =====================================================
-     DUPLICATE FOR CONTINUOUS SLIDER
-  ===================================================== */
-
-  const displayBooks = [...books, ...books];
+  const visibleBooks = books.slice(0, MAX_VISIBLE);
 
   /* =====================================================
      UI
@@ -142,139 +92,133 @@ export default function LatestBooksSlider() {
           overflow-hidden
           border
           border-[#C6E2C8]
-          bg-[#F5FAF5]/95
-          dark:bg-[#F5FAF5]/95
+          bg-[#F5FAF5]
           shadow-[0_8px_28px_rgba(0,0,0,0.10)]
         "
       >
         {/* =================================================
-            TOP GREEN LINE
+            HEADER (deep green band)
         ================================================= */}
 
         <div
           className="
-            absolute
-            top-0
-            left-0
-            right-0
-            h-[2px]
-            bg-gradient-to-r
-            from-transparent
-            via-[#75C178]
-            to-transparent
+            relative
+            px-4
+            py-5
+            text-center
+            bg-gradient-to-b
+            from-[#2F6B3A]
+            to-[#3F8A4B]
           "
-        />
+        >
+          {/* gold hairline on top */}
+          <div
+            className="
+              absolute
+              top-0
+              left-0
+              right-0
+              h-[3px]
+              bg-gradient-to-r
+              from-transparent
+              via-[#E2C46B]
+              to-transparent
+            "
+          />
 
-        {/* =================================================
-            HEADING
-        ================================================= */}
-
-        <div className="px-3 pt-5 pb-3 text-center">
           <div className="flex items-center justify-center gap-3">
-            <span className="hidden sm:block h-px w-12 bg-[#75C178]/60" />
+            <span className="h-px w-10 bg-[#E2C46B]/70" />
 
             <div
               className="
                 flex
                 items-center
                 justify-center
-                w-9
-                h-9
+                w-10
+                h-10
+                rotate-45
                 border
-                border-[#C6E2C8]
-                bg-[#EAF5EA]
-                text-[#75C178]
+                border-[#E2C46B]
+                bg-[#2F6B3A]
               "
             >
-              <BookOpen size={20} />
+              <BookOpen size={20} className="-rotate-45 text-[#E2C46B]" />
             </div>
 
-            <span className="hidden sm:block h-px w-12 bg-[#75C178]/60" />
+            <span className="h-px w-10 bg-[#E2C46B]/70" />
           </div>
 
           <h2
-            className="
-              mt-2
-              text-2xl
-              font-bold
-              text-[#333333]
-            "
-            style={{
-              fontFamily:
-                "'Jameel Noori Nastaleeq', serif",
-              direction: "rtl",
-            }}
+            className="mt-3 text-2xl font-bold text-white"
+            style={{ fontFamily: URDU_FONT, direction: "rtl" }}
           >
             تازہ ترین اسلامی کتب
           </h2>
 
           <p
-            className="
-              mt-1
-              text-xs
-              text-[#63B56A]
-            "
-            style={{
-              fontFamily:
-                "'Jameel Noori Nastaleeq', serif",
-              direction: "rtl",
-            }}
+            className="mt-1 text-xs text-[#DDF0DE]"
+            style={{ fontFamily: URDU_FONT, direction: "rtl" }}
           >
             اسلامی مطالعہ کے لیے منتخب کتب
           </p>
         </div>
 
         {/* =================================================
-            BOOK SLIDER
+            BOOK LIST  (cover = right, name = left)
         ================================================= */}
 
-        <div
-          ref={sliderRef}
-          className="
-            books-scroll
-            flex
-            overflow-x-scroll
-            scroll-smooth
-            px-2
-            pb-2
-          "
-        >
-          {displayBooks.map((book, i) => {
+        <ul className="flex flex-col gap-2 p-2 sm:p-3">
+          {visibleBooks.map((book) => {
             const cover = getCover(book);
 
             return (
-              <Link
-                key={`${book._id}-${i}`}
-                href={`/books/${book._id}`}
-                className="
-                  min-w-[25%]
-                  px-1
-                  group
-                "
-              >
-                <div
+              <li key={book._id}>
+                <Link
+                  href={`/books/${book._id}`}
+                  /* ltr + flex-row-reverse => pehla child (cover) RIGHT par */
+                  dir="ltr"
                   className="
+                    group
                     relative
+                    flex
+                    flex-row-reverse
+                    items-center
+                    gap-3
                     overflow-hidden
                     border
                     border-[#C6E2C8]
                     bg-white
-                    dark:bg-white
-                    p-1
-                    text-center
-                    shadow-[0_3px_12px_rgba(0,0,0,0.08)]
+                    p-2
+                    shadow-[0_2px_8px_rgba(0,0,0,0.06)]
                     transition-all
                     duration-300
-                    group-hover:-translate-y-1
-                    group-hover:border-[#75C178]
-                    group-hover:shadow-[0_7px_18px_rgba(0,0,0,0.14)]
+                    hover:border-[#75C178]
+                    hover:bg-[#F0F9F0]
+                    hover:shadow-[0_6px_16px_rgba(0,0,0,0.12)]
+                    focus-visible:outline
+                    focus-visible:outline-2
+                    focus-visible:outline-[#2F6B3A]
                   "
                 >
-                  {/* BOOK COVER */}
+                  {/* green edge accent on the cover side */}
+                  <span
+                    className="
+                      absolute
+                      right-0
+                      top-0
+                      bottom-0
+                      w-[3px]
+                      bg-[#75C178]
+                      transition-all
+                      duration-300
+                      group-hover:w-[5px]
+                      group-hover:bg-[#2F6B3A]
+                    "
+                  />
 
-                  <div className="relative h-[82px] overflow-hidden">
-                    {/* Animated green frame */}
-
+                  {/* ---------- COVER (RIGHT) ---------- */}
+                  <div className="relative shrink-0 w-[58px] h-[80px] ml-1 mr-1">
+                    {/* animated green frame */}
                     <div
                       className="
                         absolute
@@ -284,20 +228,12 @@ export default function LatestBooksSlider() {
                       "
                     />
 
-                    {/* Inner frame */}
-
-                    <div
-                      className="
-                        absolute
-                        inset-[2px]
-                        overflow-hidden
-                        bg-[#EAF5EA]
-                      "
-                    >
+                    <div className="absolute inset-[2px] overflow-hidden bg-[#EAF5EA]">
                       {cover ? (
                         <img
                           src={cover}
                           alt={book.title}
+                          loading="lazy"
                           className="
                             w-full
                             h-full
@@ -306,27 +242,12 @@ export default function LatestBooksSlider() {
                             duration-500
                             group-hover:scale-105
                           "
-                          loading="lazy"
                         />
                       ) : (
-                        <div
-                          className="
-                            w-full
-                            h-full
-                            flex
-                            items-center
-                            justify-center
-                            bg-[#EAF5EA]
-                          "
-                        >
-                          <BookOpen
-                            className="text-[#75C178]"
-                            size={30}
-                          />
+                        <div className="w-full h-full flex items-center justify-center">
+                          <BookOpen size={24} className="text-[#75C178]" />
                         </div>
                       )}
-
-                      {/* Subtle overlay */}
 
                       <div
                         className="
@@ -342,36 +263,67 @@ export default function LatestBooksSlider() {
                     </div>
                   </div>
 
-                  {/* BOOK TITLE */}
+                  {/* ---------- NAME (LEFT of cover) ---------- */}
+                  <div className="flex-1 min-w-0 pr-1">
+                    <h3
+                      className="
+                        text-[15px]
+                        leading-[2]
+                        text-[#2B2B2B]
+                        line-clamp-2
+                        transition-colors
+                        duration-300
+                        group-hover:text-[#2F6B3A]
+                      "
+                      style={{ fontFamily: URDU_FONT, direction: "rtl" }}
+                    >
+                      {book.title}
+                    </h3>
 
-                  <h3
+                    {book.author && (
+                      <p
+                        className="text-[11px] text-[#63B56A] line-clamp-1"
+                        style={{ fontFamily: URDU_FONT, direction: "rtl" }}
+                      >
+                        {book.author}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* ---------- ARROW (far LEFT) ---------- */}
+                  <span
                     className="
-                      mt-2
-                      px-1
-                      line-clamp-1
-                      text-[12px]
-                      text-[#333333]
-                      dark:text-[#333333]
+                      shrink-0
+                      flex
+                      items-center
+                      justify-center
+                      w-8
+                      h-8
+                      border
+                      border-[#C6E2C8]
+                      bg-[#EAF5EA]
+                      text-[#63B56A]
+                      transition-all
+                      duration-300
+                      group-hover:bg-[#2F6B3A]
+                      group-hover:border-[#2F6B3A]
+                      group-hover:text-white
+                      group-hover:-translate-x-1
                     "
-                    style={{
-                      fontFamily:
-                        "'Jameel Noori Nastaleeq', serif",
-                      direction: "rtl",
-                    }}
                   >
-                    {book.title}
-                  </h3>
-                </div>
-              </Link>
+                    <ChevronLeft size={18} />
+                  </span>
+                </Link>
+              </li>
             );
           })}
-        </div>
+        </ul>
 
         {/* =================================================
             VIEW ALL
         ================================================= */}
 
-        <div className="text-center px-3 pt-3 pb-4">
+        <div className="text-center px-3 pt-1 pb-5">
           <Link
             href="/books"
             className="
@@ -380,24 +332,20 @@ export default function LatestBooksSlider() {
               items-center
               gap-2
               border
-              border-[#75C178]
-              bg-[#75C178]
-              px-5
+              border-[#2F6B3A]
+              bg-[#2F6B3A]
+              px-6
               py-2
               text-sm
               text-white
               shadow-[0_3px_12px_rgba(0,0,0,0.10)]
               transition-all
               duration-300
-              hover:bg-[#63B56A]
-              hover:border-[#63B56A]
-              hover:shadow-[0_5px_16px_rgba(117,193,120,0.25)]
+              hover:bg-[#3F8A4B]
+              hover:border-[#3F8A4B]
+              hover:shadow-[0_5px_16px_rgba(47,107,58,0.30)]
             "
-            style={{
-              fontFamily:
-                "'Jameel Noori Nastaleeq', serif",
-              direction: "rtl",
-            }}
+            style={{ fontFamily: URDU_FONT, direction: "rtl" }}
           >
             <Layers size={16} />
 
@@ -405,11 +353,7 @@ export default function LatestBooksSlider() {
 
             <ArrowLeft
               size={15}
-              className="
-                transition-transform
-                duration-300
-                group-hover:-translate-x-1
-              "
+              className="transition-transform duration-300 group-hover:-translate-x-1"
             />
           </Link>
         </div>
@@ -417,4 +361,3 @@ export default function LatestBooksSlider() {
     </section>
   );
 }
-
