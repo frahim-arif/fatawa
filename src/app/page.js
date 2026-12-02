@@ -904,29 +904,22 @@ const clearSearch = () => {
       <AskedQuestionsButton />
 
       {/* =================================================
-    ISLAMIC QUICK LINKS
-================================================= */}
+          ISLAMIC QUICK LINKS
+      ================================================= */}
 
-<div className="relative z-10 mt-5 grid grid-cols-2 gap-3 px-3">
-  {QUICK_LINKS.map((item) => (
-    <Link
-      key={item.href}
-      href={item.href}
-      className="group relative flex items-center justify-between gap-2 overflow-hidden rounded-3xl border border-white bg-white px-4 py-4 text-[#2B2B2B] shadow-[0_8px_24px_-8px_rgba(40,122,53,0.25)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_30px_-8px_rgba(40,122,53,0.4)] active:scale-95"
-      style={{ fontFamily: font, direction: "rtl", fontSize: "20px", lineHeight: "34px" }}
-    >
-      {/* gold accent line */}
-      <span className="absolute bottom-0 right-0 h-[3px] w-8 rounded-full bg-[#D4AF37] transition-all duration-300 group-hover:w-full" />
-
-      <span className="relative z-10 flex-1 text-right">{item.title}</span>
-
-      {/* arrow chip */}
-      <span className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#7ED084] to-[#3F9A47] text-white shadow-[0_6px_14px_-4px_rgba(40,122,53,0.5)] transition-transform duration-300 group-hover:-translate-x-1">
-        <ChevronLeft className="h-5 w-5" />
-      </span>
-    </Link>
-  ))}
-</div>
+      <div className="grid grid-cols-2 gap-3 px-3 mt-5 relative z-10">
+        {QUICK_LINKS.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="group relative overflow-hidden bg-white border border-[#C6E2C8] p-4 text-center shadow-[0_4px_16px_rgba(0,0,0,0.07)] hover:bg-[#F5FAF5] hover:border-[#75C178] text-[#333333] transition-all duration-300 hover:-translate-y-1"
+            style={{ fontFamily: font, direction: "rtl", fontSize: "20px" }}
+          >
+            <span className="absolute top-0 right-0 w-0 h-[2px] bg-[#75C178] group-hover:w-full transition-all duration-300" />
+            <span className="relative z-10">{item.title}</span>
+          </Link>
+        ))}
+      </div>
 
       {/* =================================================
           TABS
