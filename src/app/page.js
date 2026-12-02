@@ -8,6 +8,7 @@ import { Search, Mic } from "lucide-react";
 import HomeLoader from "./components/HomeLoader";
 import LatestBooksSlider from "./components/LatestBooksSlider";
 import IslamicTools from "./components/IslamicTools";
+import ResourceSections from "./components/ResourceSections";
 import IslamicSlider from "./components/IslamicSlider";
 import AskQuestionForm from "./components/AskQuestionForm";
 import AskButton from "./components/AskButton";
@@ -1001,6 +1002,7 @@ const clearSearch = () => {
           style={{ scrollMarginTop: "80px" }}
         >
           <IslamicTools />
+          <ResourceSections />
         </div>
       </div>
 
