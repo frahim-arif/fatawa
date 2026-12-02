@@ -32,7 +32,7 @@ export default function Header() {
     <header className="sticky top-0 z-[100] shadow-md">
 
       {/* 🔥 Base Color */}
-      <div className="absolute inset-0 bg-[#3b2f2f]" />
+      <div className="absolute inset-0 " />
 
       {/* 🔥 Pattern Overlay */}
       <div
