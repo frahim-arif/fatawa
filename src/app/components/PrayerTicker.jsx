@@ -1,7 +1,7 @@
 
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 const font = "'Jameel Noori Nastaleeq', serif";
 
@@ -24,9 +24,10 @@ const to12 = (t) => {
   return `${hr % 12 || 12}:${m} ${hr >= 12 ? "PM" : "AM"}`;
 };
 
-function PrayerGroup({ times, nextPrayer, hidden }) {
+function PrayerGroup({ times, nextPrayer, hidden, groupRef }) {
   return (
     <div
+      ref={groupRef}
       className="pt-group"
       aria-hidden={hidden ? "true" : undefined}
     >
@@ -37,7 +38,9 @@ function PrayerGroup({ times, nextPrayer, hidden }) {
           <React.Fragment key={p.key}>
             <span className={`pt-chip ${isNext ? "pt-next" : ""}`}>
               <span className="pt-name">{p.name}</span>
-              <span className="pt-time">{to12(times[p.key])}</span>
+              <span className="pt-time">
+                {to12(times[p.key])}
+              </span>
             </span>
 
             <span className="pt-star">✦</span>
@@ -49,6 +52,50 @@ function PrayerGroup({ times, nextPrayer, hidden }) {
 }
 
 export default function PrayerTicker({ prayerTimes, nextPrayer }) {
+  const viewportRef = useRef(null);
+  const groupRef = useRef(null);
+
+  const [groupWidth, setGroupWidth] = useState(0);
+  const [copies, setCopies] = useState(2);
+
+  useEffect(() => {
+    if (!prayerTimes) return;
+
+    const viewport = viewportRef.current;
+    const group = groupRef.current;
+
+    if (!viewport || !group) return;
+
+    const updateSize = () => {
+      const width = group.getBoundingClientRect().width;
+      const viewportWidth = viewport.clientWidth;
+
+      if (!width) return;
+
+      setGroupWidth(width);
+
+      // Enough repeated groups to cover the complete viewport.
+      const requiredCopies = Math.ceil(viewportWidth / width) + 2;
+
+      setCopies((previous) =>
+        previous === requiredCopies ? previous : requiredCopies
+      );
+    };
+
+    updateSize();
+
+    const observer = new ResizeObserver(updateSize);
+
+    observer.observe(viewport);
+    observer.observe(group);
+
+    return () => observer.disconnect();
+  }, [Boolean(prayerTimes)]);
+
+  const trackStyle = {
+    "--pt-shift": `-${groupWidth}px`,
+  };
+
   return (
     <div className="pt-root">
       <style>{`
@@ -163,6 +210,9 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
           width: max-content;
           flex-shrink: 0;
           will-change: transform;
+        }
+
+        .pt-track.pt-running {
           animation: ptScroll var(--pt-speed) linear infinite;
         }
 
@@ -173,11 +223,11 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
 
         @keyframes ptScroll {
           from {
-            transform: translateX(0);
+            transform: translate3d(0, 0, 0);
           }
 
           to {
-            transform: translateX(-50%);
+            transform: translate3d(var(--pt-shift), 0, 0);
           }
         }
 
@@ -188,6 +238,7 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
           flex-shrink: 0;
           width: max-content;
           min-width: max-content;
+          padding-right: 8px;
         }
 
         .pt-chip {
@@ -303,7 +354,7 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .pt-track {
+          .pt-track.pt-running {
             animation: none;
           }
 
@@ -318,19 +369,23 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
       <div className="pt-bar">
         <span className="pt-gold-top" />
 
-        <div className="pt-viewport">
+        <div className="pt-viewport" ref={viewportRef}>
           {prayerTimes ? (
-            <div className="pt-track">
-              <PrayerGroup
-                times={prayerTimes}
-                nextPrayer={nextPrayer}
-              />
-
-              <PrayerGroup
-                times={prayerTimes}
-                nextPrayer={nextPrayer}
-                hidden
-              />
+            <div
+              className={`pt-track ${
+                groupWidth > 0 ? "pt-running" : ""
+              }`}
+              style={trackStyle}
+            >
+              {Array.from({ length: copies }, (_, index) => (
+                <PrayerGroup
+                  key={index}
+                  times={prayerTimes}
+                  nextPrayer={nextPrayer}
+                  hidden={index !== 0}
+                  groupRef={index === 0 ? groupRef : undefined}
+                />
+              ))}
             </div>
           ) : (
             <p className="pt-loading">
