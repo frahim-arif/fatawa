@@ -15,15 +15,21 @@ const PRAYERS = [
 
 const to12 = (t) => {
   if (!t) return "--:--";
+
   const [h, m] = String(t).split(" ")[0].split(":");
   const hr = parseInt(h, 10);
+
   if (Number.isNaN(hr)) return "--:--";
+
   return `${hr % 12 || 12}:${m} ${hr >= 12 ? "PM" : "AM"}`;
 };
 
 function PrayerGroup({ times, nextPrayer, hidden }) {
   return (
-    <div className="pt-group" aria-hidden={hidden ? "true" : undefined}>
+    <div
+      className="pt-group"
+      aria-hidden={hidden ? "true" : undefined}
+    >
       {PRAYERS.map((p) => {
         const isNext = nextPrayer === p.name;
 
@@ -33,6 +39,7 @@ function PrayerGroup({ times, nextPrayer, hidden }) {
               <span className="pt-name">{p.name}</span>
               <span className="pt-time">{to12(times[p.key])}</span>
             </span>
+
             <span className="pt-star">✦</span>
           </React.Fragment>
         );
@@ -46,7 +53,7 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
     <div className="pt-root">
       <style>{`
         .pt-root {
-          --pt-speed: 10s;
+          --pt-speed: 18s;
           --pt-h: 32px;
           --pt-name: 15px;
           --pt-name-lh: 23px;
@@ -62,7 +69,7 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
 
         @media (min-width: 640px) {
           .pt-root {
-            --pt-speed: 13s;
+            --pt-speed: 22s;
             --pt-h: 34px;
             --pt-name: 16px;
             --pt-name-lh: 25px;
@@ -75,7 +82,7 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
 
         @media (min-width: 1024px) {
           .pt-root {
-            --pt-speed: 16s;
+            --pt-speed: 26s;
             --pt-h: 36px;
             --pt-name: 17px;
             --pt-name-lh: 26px;
@@ -132,6 +139,7 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
           overflow: hidden;
           display: flex;
           align-items: center;
+
           -webkit-mask-image: linear-gradient(
             to right,
             transparent,
@@ -139,6 +147,7 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
             #000 calc(100% - 12px),
             transparent
           );
+
           mask-image: linear-gradient(
             to right,
             transparent,
@@ -150,7 +159,9 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
 
         .pt-track {
           display: flex;
+          align-items: center;
           width: max-content;
+          flex-shrink: 0;
           will-change: transform;
           animation: ptScroll var(--pt-speed) linear infinite;
         }
@@ -161,16 +172,22 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
         }
 
         @keyframes ptScroll {
-          from { transform: translateX(0); }
-          to { transform: translateX(-50%); }
+          from {
+            transform: translateX(0);
+          }
+
+          to {
+            transform: translateX(-50%);
+          }
         }
 
         .pt-group {
           display: flex;
           align-items: center;
-          justify-content: space-around;
+          justify-content: flex-start;
           flex-shrink: 0;
-          min-width: 100vw;
+          width: max-content;
+          min-width: max-content;
         }
 
         .pt-chip {
@@ -179,6 +196,7 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
           gap: var(--pt-gap);
           direction: rtl;
           white-space: nowrap;
+          flex-shrink: 0;
           margin: 2px 0;
           padding: 0 var(--pt-pad);
           background: #513A2B;
@@ -240,6 +258,7 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
           justify-content: center;
           width: 23px;
           height: 23px;
+          flex-shrink: 0;
           border-radius: 50%;
           font-size: 12px;
           background: #513A2B;
@@ -252,12 +271,23 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
           color: #E4C47A;
           font-size: 15px;
           line-height: 24px;
+          white-space: nowrap;
         }
 
         @media (min-width: 640px) {
-          .pt-label { padding: 0 11px; gap: 7px; }
-          .pt-icon { width: 25px; height: 25px; }
-          .pt-label-text { display: block; }
+          .pt-label {
+            padding: 0 11px;
+            gap: 7px;
+          }
+
+          .pt-icon {
+            width: 25px;
+            height: 25px;
+          }
+
+          .pt-label-text {
+            display: block;
+          }
         }
 
         .pt-loading {
@@ -273,7 +303,10 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .pt-track { animation: none; }
+          .pt-track {
+            animation: none;
+          }
+
           .pt-viewport {
             overflow-x: auto;
             -webkit-mask-image: none;
@@ -288,8 +321,16 @@ export default function PrayerTicker({ prayerTimes, nextPrayer }) {
         <div className="pt-viewport">
           {prayerTimes ? (
             <div className="pt-track">
-              <PrayerGroup times={prayerTimes} nextPrayer={nextPrayer} />
-              <PrayerGroup times={prayerTimes} nextPrayer={nextPrayer} hidden />
+              <PrayerGroup
+                times={prayerTimes}
+                nextPrayer={nextPrayer}
+              />
+
+              <PrayerGroup
+                times={prayerTimes}
+                nextPrayer={nextPrayer}
+                hidden
+              />
             </div>
           ) : (
             <p className="pt-loading">
