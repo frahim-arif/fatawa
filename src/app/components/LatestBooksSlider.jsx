@@ -17,6 +17,10 @@ const PAGE_SIZE = 5;
 
 const URDU_FONT = "'Jameel Noori Nastaleeq', serif";
 
+/* header ke peeche halka Islamic star pattern */
+const STAR_PATTERN =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23E2C46B' stroke-opacity='0.13' stroke-width='1'%3E%3Crect x='14' y='14' width='28' height='28'/%3E%3Crect x='14' y='14' width='28' height='28' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E\")";
+
 /* ================= TABS ================= */
 
 const TABS = [
@@ -148,21 +152,48 @@ export default function LatestBooksList() {
         "
       >
         {/* =================================================
-            HEADER
+            HEADER  (deep emerald + gold + bronze tabs)
         ================================================= */}
 
         <div
           className="
             relative
-            px-2
+            px-3
             sm:px-4
-            py-5
+            pt-6
+            pb-6
             text-center
-            bg-gradient-to-b
-            from-[#2F6B3A]
-            to-[#3F8A4B]
+            bg-gradient-to-br
+            from-[#0B2E22]
+            via-[#0F3D2E]
+            to-[#14573F]
           "
         >
+          {/* faint islamic star pattern */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{ backgroundImage: STAR_PATTERN }}
+          />
+
+          {/* soft gold glow behind the title */}
+          <div
+            aria-hidden="true"
+            className="
+              absolute
+              left-1/2
+              top-[58%]
+              -translate-x-1/2
+              -translate-y-1/2
+              w-[70%]
+              h-24
+              rounded-full
+              bg-[#E2C46B]/10
+              blur-2xl
+              pointer-events-none
+            "
+          />
+
           {/* gold hairline on top */}
           <div
             className="
@@ -173,42 +204,35 @@ export default function LatestBooksList() {
               h-[3px]
               bg-gradient-to-r
               from-transparent
-              via-[#E2C46B]
+              via-[#F0D58A]
               to-transparent
             "
           />
 
-          {/* ---------- [ LEFT BTN ]  ◆ icon ◆  [ RIGHT BTN ] ---------- */}
+          {/* ---------- [ LEFT TAB ] [ RIGHT TAB ] ---------- */}
           <div
             dir="ltr"
-            className="flex items-center justify-center gap-2 sm:gap-3"
+            role="tablist"
+            className="
+              relative
+              mx-auto
+              grid
+              grid-cols-2
+              gap-1
+              w-full
+              max-w-[420px]
+              p-1
+              border
+              border-[#E2C46B]/50
+              bg-black/25
+              shadow-[inset_0_1px_6px_rgba(0,0,0,0.35)]
+            "
           >
             <TabButton
               active={tab === "new"}
               onClick={() => switchTab("new")}
               label={TABS[0].label}
             />
-
-            <span className="hidden sm:block h-px w-10 bg-[#E2C46B]/70" />
-
-            <div
-              className="
-                flex
-                shrink-0
-                items-center
-                justify-center
-                w-10
-                h-10
-                rotate-45
-                border
-                border-[#E2C46B]
-                bg-[#2F6B3A]
-              "
-            >
-              <BookOpen size={20} className="-rotate-45 text-[#E2C46B]" />
-            </div>
-
-            <span className="hidden sm:block h-px w-10 bg-[#E2C46B]/70" />
 
             <TabButton
               active={tab === "popular"}
@@ -218,18 +242,44 @@ export default function LatestBooksList() {
           </div>
 
           <h2
-            className="mt-3 text-2xl font-bold text-white"
+            className="
+              relative
+              mt-5
+              text-[26px]
+              leading-[2]
+              font-bold
+              bg-gradient-to-b
+              from-[#FFF4CF]
+              to-[#E2C46B]
+              bg-clip-text
+              text-transparent
+            "
             style={{ fontFamily: URDU_FONT, direction: "rtl" }}
           >
             {tab === "new" ? "تازہ ترین اسلامی کتب" : "سب سے زیادہ پڑھی گئی کتب"}
           </h2>
 
           <p
-            className="mt-1 text-xs text-[#DDF0DE]"
+            className="relative text-xs text-[#BFE3CB]"
             style={{ fontFamily: URDU_FONT, direction: "rtl" }}
           >
             اسلامی مطالعہ کے لیے منتخب کتب
           </p>
+
+          {/* gold fade line at the bottom */}
+          <div
+            className="
+              absolute
+              bottom-0
+              left-0
+              right-0
+              h-px
+              bg-gradient-to-r
+              from-transparent
+              via-[#E2C46B]/80
+              to-transparent
+            "
+          />
         </div>
 
         {/* =================================================
@@ -477,17 +527,19 @@ export default function LatestBooksList() {
               items-center
               gap-2
               border
-              border-[#2F6B3A]
-              bg-[#2F6B3A]
+              border-[#E2C46B]
+              bg-gradient-to-b
+              from-[#14573F]
+              to-[#0B2E22]
               px-6
               py-2
               text-sm
-              text-white
-              shadow-[0_3px_12px_rgba(0,0,0,0.10)]
+              text-[#FFF4CF]
+              shadow-[0_3px_12px_rgba(0,0,0,0.20)]
               transition-all
               duration-300
-              hover:bg-[#3F8A4B]
-              hover:border-[#3F8A4B]
+              hover:from-[#1B6B4D]
+              hover:to-[#0F3D2E]
             "
             style={{ fontFamily: URDU_FONT, direction: "rtl" }}
           >
@@ -505,37 +557,38 @@ export default function LatestBooksList() {
 }
 
 /* =====================================================
-   BROWN TAB BUTTON
-   active  = gehra brown + gold border
-   inactive = halka cream/brown
+   BRONZE SEGMENTED TAB
+   active   = bronze gradient + gold border
+   inactive = transparent, cream text
 ===================================================== */
 
 function TabButton({ active, onClick, label }) {
   return (
     <button
       type="button"
+      role="tab"
+      aria-selected={active}
       onClick={onClick}
-      aria-pressed={active}
       className={`
         min-w-0
         border
-        px-2.5
+        px-2
         sm:px-4
         py-1.5
-        text-[12px]
+        text-[13px]
         sm:text-sm
-        leading-[1.9]
+        leading-[2]
         whitespace-nowrap
         transition-all
         duration-300
         focus-visible:outline
         focus-visible:outline-2
-        focus-visible:outline-offset-2
-        focus-visible:outline-[#E2C46B]
+        focus-visible:outline-offset-1
+        focus-visible:outline-[#F0D58A]
         ${
           active
-            ? "border-[#E2C46B] bg-gradient-to-b from-[#8B5A33] to-[#6B4226] text-white shadow-[0_3px_10px_rgba(0,0,0,0.30)]"
-            : "border-[#C9A57B] bg-[#F3E8DA] text-[#6B4226] hover:bg-[#E9D8C2]"
+            ? "border-[#F0D58A] bg-gradient-to-b from-[#C9935A] via-[#A5693A] to-[#7B4B2A] text-white shadow-[0_3px_10px_rgba(0,0,0,0.45)]"
+            : "border-transparent text-[#EAD9B8] hover:bg-white/10 hover:text-white"
         }
       `}
       style={{ fontFamily: URDU_FONT, direction: "rtl" }}
