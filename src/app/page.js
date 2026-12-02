@@ -3,12 +3,12 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
-
+import { Search, Mic, Library, ChevronLeft } from "lucide-react";
 
 import HomeLoader from "./components/HomeLoader";
 import LatestBooksSlider from "./components/LatestBooksSlider";
 import IslamicTools from "./components/IslamicTools";
-import { Search, Mic, Library, ChevronLeft } from "lucide-react";
+
 import IslamicSlider from "./components/IslamicSlider";
 import AskQuestionForm from "./components/AskQuestionForm";
 import AskButton from "./components/AskButton";
@@ -20,6 +20,29 @@ import VisitorTracker from "./components/VisitorTracker";
 
 const font = "'Jameel Noori Nastaleeq', serif";
 const backend = "https://f-backend-vdi1.onrender.com/api";
+
+/* =====================================================
+   HOME CACHE
+   Home page ki state yahan save hoti hai, taake kisi page
+   se back karne par loader/reset na ho aur scroll wahi mile.
+===================================================== */
+
+const homeCache = {
+  visited: false,
+  scrollY: 0,
+  categories: [],
+  latestQuestions: [],
+  popularQuestions: [],
+  majameen: [],
+  selectedCategory: "",
+  allQuestions: [],
+  skip: 0,
+  hasMore: true,
+  activeTab: "questions",
+  query: "",
+  searchResults: [],
+  hasSearched: false,
+};
 
 const PLACEHOLDER_PHRASES = [
   "یہاں تلاش کریں...",
@@ -98,48 +121,91 @@ function useTypewriterPlaceholder(
 ===================================================== */
 
 export default function HomePage() {
-  const [query, setQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("");
-  const [allQuestions, setAllQuestions] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [skip, setSkip] = useState(0);
-  const [hasMore, setHasMore] = useState(true);
+  const [query, setQuery] = useState(homeCache.query);
+  const [selectedCategory, setSelectedCategory] = useState(homeCache.selectedCategory);
+  const [allQuestions, setAllQuestions] = useState(homeCache.allQuestions);
+  const [categories, setCategories] = useState(homeCache.categories);
+  const [skip, setSkip] = useState(homeCache.skip);
+  const [hasMore, setHasMore] = useState(homeCache.hasMore);
 
   const [prayerTimes, setPrayerTimes] = useState(null);
-  const [latestQuestions, setLatestQuestions] = useState([]);
-  const [popularQuestions, setPopularQuestions] = useState([]);
-  const [majameen, setMajameen] = useState([]);
-  const [activeTab, setActiveTab] = useState("questions");
+  const [latestQuestions, setLatestQuestions] = useState(homeCache.latestQuestions);
+  const [popularQuestions, setPopularQuestions] = useState(homeCache.popularQuestions);
+  const [majameen, setMajameen] = useState(homeCache.majameen);
+  const [activeTab, setActiveTab] = useState(homeCache.activeTab);
   const [nextPrayer, setNextPrayer] = useState("");
   const [countdown, setCountdown] = useState("");
 
-  const [isLoading, setIsLoading] = useState(true);
+  // Loader sirf pehli baar dikhega
+  const [isLoading, setIsLoading] = useState(!homeCache.visited);
   const [isFocused, setIsFocused] = useState(false);
   const [showAsk, setShowAsk] = useState(false);
 
   const questionsRef = useRef(null);
- 
-const [searchResults, setSearchResults] = useState([]);
-const [searchLoading, setSearchLoading] = useState(false);
-const [hasSearched, setHasSearched] = useState(false);
-const [searchError, setSearchError] = useState("");
-const [isListening, setIsListening] = useState(false);
-const recognitionRef = useRef(null);
+  const restoredRef = useRef(true);
+
+  const [searchResults, setSearchResults] = useState(homeCache.searchResults);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [hasSearched, setHasSearched] = useState(homeCache.hasSearched);
+  const [searchError, setSearchError] = useState("");
+  const [isListening, setIsListening] = useState(false);
+  const recognitionRef = useRef(null);
 
   const animatedPlaceholder = useTypewriterPlaceholder(PLACEHOLDER_PHRASES, {
     active: query === "" && !isFocused,
   });
 
+  useEffect(() => {
+    return () => recognitionRef.current?.abort?.();
+  }, []);
+
+  /* ---------- HOME LOADER (sirf pehli baar) ---------- */
 
   useEffect(() => {
-  return () => recognitionRef.current?.abort?.();
-}, []);
-  /* ---------- HOME LOADER ---------- */
+    if (homeCache.visited) return;
 
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 1200);
+    const timer = setTimeout(() => {
+      homeCache.visited = true;
+      setIsLoading(false);
+    }, 1200);
+
     return () => clearTimeout(timer);
   }, []);
+
+  /* ---------- STATE KO CACHE MEIN SAVE KARO ---------- */
+
+  useEffect(() => {
+    Object.assign(homeCache, {
+      categories,
+      latestQuestions,
+      popularQuestions,
+      majameen,
+      selectedCategory,
+      allQuestions,
+      skip,
+      hasMore,
+      activeTab,
+      query,
+      searchResults,
+      hasSearched,
+    });
+  }, [
+    categories, latestQuestions, popularQuestions, majameen,
+    selectedCategory, allQuestions, skip, hasMore,
+    activeTab, query, searchResults, hasSearched,
+  ]);
+
+  /* ---------- BACK AANE PAR PURANI SCROLL JAGAH ---------- */
+
+  useEffect(() => {
+    if (isLoading) return;
+
+    const y = homeCache.scrollY;
+    if (y > 0) {
+      requestAnimationFrame(() => window.scrollTo(0, y));
+      setTimeout(() => window.scrollTo(0, y), 150);
+    }
+  }, [isLoading]);
 
   /* ---------- FETCH CATEGORIES ---------- */
 
@@ -317,6 +383,12 @@ const recognitionRef = useRef(null);
   /* ---------- CATEGORY CHANGE ---------- */
 
   useEffect(() => {
+    // back aane par agar sawalat cache se mil chuke hain to dobara fetch/reset na karo
+    if (restoredRef.current) {
+      restoredRef.current = false;
+      if (allQuestions.length > 0) return;
+    }
+
     if (selectedCategory === "") {
       setAllQuestions([]);
       setSkip(0);
@@ -332,117 +404,111 @@ const recognitionRef = useRef(null);
 
   const filteredQuestions = allQuestions;
 
- 
-/* ---------- VOICE SEARCH ---------- */
+  /* ---------- VOICE SEARCH ---------- */
 
-const startListening = () => {
-  if (typeof window === "undefined") return;
+  const startListening = () => {
+    if (typeof window === "undefined") return;
 
-  const SpeechRecognition =
-    window.SpeechRecognition || window.webkitSpeechRecognition;
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
 
-  if (!SpeechRecognition) {
-    alert("آپ کا براؤزر وائس سرچ سپورٹ نہیں کرتا۔ Chrome استعمال کریں۔");
-    return;
-  }
-
-  // Sunte waqt dobara click karo to band ho jaye
-  if (isListening) {
-    recognitionRef.current?.stop();
-    return;
-  }
-
-  const recognition = new SpeechRecognition();
-  recognition.lang = "ur-PK";
-  recognition.interimResults = true;
-  recognition.maxAlternatives = 1;
-
-  recognition.onstart = () => setIsListening(true);
-
-  recognition.onresult = (event) => {
-    let text = "";
-    for (let i = 0; i < event.results.length; i++) {
-      text += event.results[i][0].transcript;
+    if (!SpeechRecognition) {
+      alert("آپ کا براؤزر وائس سرچ سپورٹ نہیں کرتا۔ Chrome استعمال کریں۔");
+      return;
     }
 
-    setQuery(text);
+    // Sunte waqt dobara click karo to band ho jaye
+    if (isListening) {
+      recognitionRef.current?.stop();
+      return;
+    }
 
-    // Jab bolna mukammal ho jaye tab search chalao
-    const last = event.results[event.results.length - 1];
-    if (last.isFinal && text.trim()) {
-      handleSearch(text);
+    const recognition = new SpeechRecognition();
+    recognition.lang = "ur-PK";
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => setIsListening(true);
+
+    recognition.onresult = (event) => {
+      let text = "";
+      for (let i = 0; i < event.results.length; i++) {
+        text += event.results[i][0].transcript;
+      }
+
+      setQuery(text);
+
+      // Jab bolna mukammal ho jaye tab search chalao
+      const last = event.results[event.results.length - 1];
+      if (last.isFinal && text.trim()) {
+        handleSearch(text);
+      }
+    };
+
+    recognition.onerror = (error) => {
+      console.error("Voice search error:", error);
+      setIsListening(false);
+    };
+
+    recognition.onend = () => setIsListening(false);
+
+    recognitionRef.current = recognition;
+    recognition.start();
+  };
+
+  /* ---------- SEARCH QUESTIONS ---------- */
+
+  const handleSearch = async (searchValue = query) => {
+    const searchText = searchValue.trim();
+
+    if (!searchText) {
+      setSearchResults([]);
+      setHasSearched(false);
+      setSearchError("");
+      return;
+    }
+
+    try {
+      setSearchLoading(true);
+      setHasSearched(true);
+      setSearchError("");
+
+      const response = await fetch(
+        `${backend}/admin/questions/search?q=${encodeURIComponent(searchText)}`,
+        {
+          method: "GET",
+          cache: "no-store",
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Search API Error: ${response.status}`);
+      }
+
+      const result = await response.json();
+
+      if (!result.success) {
+        throw new Error(result.message || "Search failed");
+      }
+
+      setSearchResults(result.data || []);
+    } catch (error) {
+      console.error("Search Error:", error);
+      setSearchResults([]);
+      setSearchError("تلاش مکمل نہیں ہو سکی۔ دوبارہ کوشش کریں۔");
+    } finally {
+      setSearchLoading(false);
     }
   };
 
-  recognition.onerror = (error) => {
-    console.error("Voice search error:", error);
-    setIsListening(false);
-  };
+  /* ---------- CLEAR SEARCH ---------- */
 
-  recognition.onend = () => setIsListening(false);
-
-  recognitionRef.current = recognition;
-  recognition.start();
-};
-
-
-
-/* ---------- SEARCH QUESTIONS ---------- */
-
-const handleSearch = async (searchValue = query) => {
-  const searchText = searchValue.trim();
-
-  if (!searchText) {
+  const clearSearch = () => {
+    setQuery("");
     setSearchResults([]);
     setHasSearched(false);
     setSearchError("");
-    return;
-  }
-
-  try {
-    setSearchLoading(true);
-    setHasSearched(true);
-    setSearchError("");
-
-    const response = await fetch(
-      `${backend}/admin/questions/search?q=${encodeURIComponent(searchText)}`,
-      {
-        method: "GET",
-        cache: "no-store",
-      }
-    );
-
-    // Response check fetch ke baad hoga
-    if (!response.ok) {
-      throw new Error(`Search API Error: ${response.status}`);
-    }
-
-    const result = await response.json();
-
-    if (!result.success) {
-      throw new Error(result.message || "Search failed");
-    }
-
-    setSearchResults(result.data || []);
-
-  } catch (error) {
-    console.error("Search Error:", error);
-    setSearchResults([]);
-    setSearchError("تلاش مکمل نہیں ہو سکی۔ دوبارہ کوشش کریں۔");
-  } finally {
-    setSearchLoading(false);
-  }
-};
-
-/* ---------- CLEAR SEARCH ---------- */
-
-const clearSearch = () => {
-  setQuery("");
-  setSearchResults([]);
-  setHasSearched(false);
-  setSearchError("");
-};
-
+  };
 
   /* ---------- LOADING SCREEN ---------- */
 
@@ -469,9 +535,12 @@ const clearSearch = () => {
       <p className="text-gray-500 text-center">{emptyText}</p>
     );
 
-
   return (
     <div
+      // kisi bhi link par click se pehle scroll jagah save ho jati hai
+      onClickCapture={() => {
+        homeCache.scrollY = window.scrollY;
+      }}
       className="relative w-full min-h-screen overflow-hidden -mt-6 space-y-10 px-0 bg-repeat bg-contain bg-top md:bg-cover md:bg-center md:bg-fixed"
       style={{
         backgroundImage: "url('/images/ramadan_15_03_2022_1.jpg')",
@@ -534,213 +603,190 @@ const clearSearch = () => {
         <IslamicSlider />
       </div>
 
-     
+      {/* =================================================
+          PREMIUM SEARCH SECTION
+      ================================================= */}
 
-{/* =================================================
-    PREMIUM SEARCH SECTION
-================================================= */}
-
-<div
-  id="home-search"
-  className="relative w-11/12 md:w-full mx-auto mt-6 z-20"
->
-  {/* SEARCH BAR */}
-
-  <div className="group relative flex items-center gap-1 overflow-hidden rounded-2xl border border-[#D6EBD8] bg-white/95 p-1.5 shadow-[0_10px_40px_-10px_rgba(40,122,53,0.25)] backdrop-blur transition-all duration-300 hover:shadow-[0_14px_44px_-10px_rgba(40,122,53,0.35)] focus-within:border-[#75C178] focus-within:shadow-[0_0_0_4px_rgba(117,193,120,0.18),0_14px_44px_-10px_rgba(40,122,53,0.35)]">
-
-    {/* Mic Button (left) */}
-
-    <button
-      type="button"
-      onClick={startListening}
-      title={isListening ? "Stop" : "Voice Search"}
-      className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-all duration-300 active:scale-90 ${
-        isListening
-          ? "bg-red-500 text-white shadow-[0_0_0_4px_rgba(239,68,68,0.2)]"
-          : "bg-[#EEF7EE] text-[#287A35] hover:bg-[#DFF0E0]"
-      }`}
-    >
-      {isListening && (
-        <span className="absolute inset-0 animate-ping rounded-xl bg-red-400/40" />
-      )}
-      <Mic className="relative h-5 w-5" />
-    </button>
-
-    {/* Input */}
-
-    <input
-      type="text"
-      value={query}
-      onChange={(e) => {
-        setQuery(e.target.value);
-
-        if (!e.target.value.trim()) {
-          setSearchResults([]);
-          setHasSearched(false);
-          setSearchError("");
-        }
-      }}
-      onFocus={() => setIsFocused(true)}
-      onBlur={() => setIsFocused(false)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          handleSearch();
-        }
-      }}
-      placeholder={
-        isListening
-          ? "سن رہا ہوں..."
-          : isFocused
-          ? "تلاش کریں....."
-          : animatedPlaceholder || "\u00A0"
-      }
-      className="w-full min-w-0 flex-1 border-0 bg-transparent px-3 py-3 text-lg text-[#1F2D1F] placeholder-gray-400 outline-none focus:ring-0"
-      style={{
-        direction: "rtl",
-        fontFamily: font,
-      }}
-    />
-
-    {/* Clear Button */}
-
-    {query.length > 0 && (
-      <button
-        type="button"
-        onClick={clearSearch}
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-sm text-gray-500 transition-all duration-200 hover:bg-red-50 hover:text-red-500 active:scale-90"
-        title="Clear Search"
+      <div
+        id="home-search"
+        className="relative w-11/12 md:w-full mx-auto mt-6 z-20"
       >
-        ✕
-      </button>
-    )}
+        {/* SEARCH BAR */}
 
-    
+        <div className="group relative flex items-center gap-1 overflow-hidden rounded-2xl border border-[#D6EBD8] bg-white/95 p-1.5 shadow-[0_10px_40px_-10px_rgba(40,122,53,0.25)] backdrop-blur transition-all duration-300 hover:shadow-[0_14px_44px_-10px_rgba(40,122,53,0.35)] focus-within:border-[#75C178] focus-within:shadow-[0_0_0_4px_rgba(117,193,120,0.18),0_14px_44px_-10px_rgba(40,122,53,0.35)]">
+          {/* Mic Button (left) */}
 
-{/* Search Button */}
+          <button
+            type="button"
+            onClick={startListening}
+            title={isListening ? "Stop" : "Voice Search"}
+            className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-all duration-300 active:scale-90 ${
+              isListening
+                ? "bg-red-500 text-white shadow-[0_0_0_4px_rgba(239,68,68,0.2)]"
+                : "bg-[#EEF7EE] text-[#287A35] hover:bg-[#DFF0E0]"
+            }`}
+          >
+            {isListening && (
+              <span className="absolute inset-0 animate-ping rounded-xl bg-red-400/40" />
+            )}
+            <Mic className="relative h-5 w-5" />
+          </button>
 
-<button
-  type="button"
-  onClick={() => handleSearch()}
-  disabled={searchLoading || !query.trim()}
-  className="group/btn relative flex shrink-0 items-center gap-1 overflow-hidden rounded-lg border border-[#D4AF37] bg-gradient-to-br from-[#2B2B2B] via-[#111111] to-[#000000] px-3.5 py-2 text-sm font-semibold text-white shadow-[0_3px_12px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.15)] transition-all duration-300 hover:border-[#F5D76E] hover:shadow-[0_4px_16px_rgba(212,175,55,0.55),inset_0_1px_0_rgba(255,255,255,0.25)] hover:brightness-125 active:scale-95 disabled:cursor-not-allowed disabled:border-gray-300 disabled:from-gray-300 disabled:via-gray-300 disabled:to-gray-400 disabled:shadow-none"
-  style={{ fontFamily: font }}
->
-  {/* shine */}
-  <span className="pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/40 to-transparent transition-all duration-700 group-hover/btn:left-full" />
+          {/* Input */}
 
-  <Search className="relative h-3.5 w-3.5 text-[#F5D76E] group-disabled/btn:text-white" />
-  <span className="relative">
-    {searchLoading ? "تلاش..." : "تلاش کریں"}
-  </span>
-</button>
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
 
-  </div>
+              if (!e.target.value.trim()) {
+                setSearchResults([]);
+                setHasSearched(false);
+                setSearchError("");
+              }
+            }}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => setIsFocused(false)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleSearch();
+              }
+            }}
+            placeholder={
+              isListening
+                ? "سن رہا ہوں..."
+                : isFocused
+                ? "تلاش کریں....."
+                : animatedPlaceholder || "\u00A0"
+            }
+            className="w-full min-w-0 flex-1 border-0 bg-transparent px-3 py-3 text-lg text-[#1F2D1F] placeholder-gray-400 outline-none focus:ring-0"
+            style={{
+              direction: "rtl",
+              fontFamily: font,
+            }}
+          />
 
-  {/* SEARCH RESULTS */}
+          {/* Clear Button */}
 
-  {hasSearched && (
-    <div
-      className="mt-4 overflow-hidden rounded-xl border border-[#C6E2C8] bg-white shadow-[0_8px_30px_rgba(0,0,0,0.10)]"
-      dir="rtl"
-      style={{ fontFamily: font }}
-    >
+          {query.length > 0 && (
+            <button
+              type="button"
+              onClick={clearSearch}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-sm text-gray-500 transition-all duration-200 hover:bg-red-50 hover:text-red-500 active:scale-90"
+              title="Clear Search"
+            >
+              ✕
+            </button>
+          )}
 
-      {/* RESULTS HEADER */}
+          {/* Search Button */}
 
-      <div className="flex items-center justify-between gap-3 border-b border-[#E5F0E5] bg-[#F5FAF5] px-4 py-3">
+          <button
+            type="button"
+            onClick={() => handleSearch()}
+            disabled={searchLoading || !query.trim()}
+            className="group/btn relative flex shrink-0 items-center gap-1 overflow-hidden rounded-lg border border-[#D4AF37] bg-gradient-to-br from-[#2B2B2B] via-[#111111] to-[#000000] px-3.5 py-2 text-sm font-semibold text-white shadow-[0_3px_12px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.15)] transition-all duration-300 hover:border-[#F5D76E] hover:shadow-[0_4px_16px_rgba(212,175,55,0.55),inset_0_1px_0_rgba(255,255,255,0.25)] hover:brightness-125 active:scale-95 disabled:cursor-not-allowed disabled:border-gray-300 disabled:from-gray-300 disabled:via-gray-300 disabled:to-gray-400 disabled:shadow-none"
+            style={{ fontFamily: font }}
+          >
+            {/* shine */}
+            <span className="pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/40 to-transparent transition-all duration-700 group-hover/btn:left-full" />
 
-        <h3 className="text-lg font-bold text-[#287A35]">
-          نتائج تلاش
-        </h3>
-
-        {!searchLoading && (
-          <span className="text-sm text-gray-600">
-            {searchResults.length} سوالات ملے
-          </span>
-        )}
-
-      </div>
-
-      {/* LOADING */}
-
-      {searchLoading && (
-        <div className="flex items-center justify-center gap-3 py-8 text-[#287A35]">
-          <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#75C178] border-t-transparent" />
-          <span>سوالات تلاش کیے جا رہے ہیں...</span>
+            <Search className="relative h-3.5 w-3.5 text-[#F5D76E] group-disabled/btn:text-white" />
+            <span className="relative">
+              {searchLoading ? "تلاش..." : "تلاش کریں"}
+            </span>
+          </button>
         </div>
-      )}
 
-      {/* ERROR */}
+        {/* SEARCH RESULTS */}
 
-      {!searchLoading && searchError && (
-        <div className="px-4 py-6 text-center text-red-600">
-          {searchError}
-        </div>
-      )}
+        {hasSearched && (
+          <div
+            className="mt-4 overflow-hidden rounded-xl border border-[#C6E2C8] bg-white shadow-[0_8px_30px_rgba(0,0,0,0.10)]"
+            dir="rtl"
+            style={{ fontFamily: font }}
+          >
+            {/* RESULTS HEADER */}
 
-      {/* EMPTY RESULTS */}
+            <div className="flex items-center justify-between gap-3 border-b border-[#E5F0E5] bg-[#F5FAF5] px-4 py-3">
+              <h3 className="text-lg font-bold text-[#287A35]">نتائج تلاش</h3>
 
-      {!searchLoading &&
-        !searchError &&
-        searchResults.length === 0 && (
-          <div className="px-4 py-8 text-center text-gray-500">
-            معذرت! اس موضوع سے متعلق کوئی سوال نہیں ملا۔
-          </div>
-        )}
-
-      {/* RESULTS LIST */}
-
-      {!searchLoading &&
-        !searchError &&
-        searchResults.length > 0 && (
-          <div className="divide-y divide-[#E5F0E5]">
-
-            {searchResults.map((item, index) => (
-              <Link
-                key={item._id || item.slug || index}
-                href={`/questions/${item.slug}`}
-                className="group flex items-start gap-3 px-4 py-4 transition-all duration-200 hover:bg-[#F5FAF5]"
-              >
-                <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EAF5EA] text-sm text-[#287A35]">
-                  {index + 1}
+              {!searchLoading && (
+                <span className="text-sm text-gray-600">
+                  {searchResults.length} سوالات ملے
                 </span>
+              )}
+            </div>
 
-                <div className="min-w-0 flex-1">
-                  <h4 className="text-lg leading-9 text-[#333333] transition-colors group-hover:text-[#287A35]">
-                    {item.question}
-                  </h4>
+            {/* LOADING */}
 
-                  {item.category && (
-                    <span className="mt-1 inline-block rounded-md bg-[#EAF5EA] px-2 py-1 text-sm text-[#287A35]">
-                      {item.category}
+            {searchLoading && (
+              <div className="flex items-center justify-center gap-3 py-8 text-[#287A35]">
+                <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#75C178] border-t-transparent" />
+                <span>سوالات تلاش کیے جا رہے ہیں...</span>
+              </div>
+            )}
+
+            {/* ERROR */}
+
+            {!searchLoading && searchError && (
+              <div className="px-4 py-6 text-center text-red-600">
+                {searchError}
+              </div>
+            )}
+
+            {/* EMPTY RESULTS */}
+
+            {!searchLoading && !searchError && searchResults.length === 0 && (
+              <div className="px-4 py-8 text-center text-gray-500">
+                معذرت! اس موضوع سے متعلق کوئی سوال نہیں ملا۔
+              </div>
+            )}
+
+            {/* RESULTS LIST */}
+
+            {!searchLoading && !searchError && searchResults.length > 0 && (
+              <div className="divide-y divide-[#E5F0E5]">
+                {searchResults.map((item, index) => (
+                  <Link
+                    key={item._id || item.slug || index}
+                    href={`/questions/${item.slug}`}
+                    className="group flex items-start gap-3 px-4 py-4 transition-all duration-200 hover:bg-[#F5FAF5]"
+                  >
+                    <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EAF5EA] text-sm text-[#287A35]">
+                      {index + 1}
                     </span>
-                  )}
-                </div>
 
-                <span className="mt-2 shrink-0 text-[#75C178]">
-                  ←
-                </span>
-              </Link>
-            ))}
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-lg leading-9 text-[#333333] transition-colors group-hover:text-[#287A35]">
+                        {item.question}
+                      </h4>
 
-          </div>
-        )}
+                      {item.category && (
+                        <span className="mt-1 inline-block rounded-md bg-[#EAF5EA] px-2 py-1 text-sm text-[#287A35]">
+                          {item.category}
+                        </span>
+                      )}
+                    </div>
+
+                    <span className="mt-2 shrink-0 text-[#75C178]">←</span>
+                  </Link>
+                ))}
+              </div>
+            )}
 
             {/* RESULTS FOOTER */}
 
-      {!searchLoading && searchResults.length > 0 && (
-        <div className="border-t border-[#E5F0E5] bg-[#F9FCF9] px-4 py-3 text-center text-sm text-gray-500">
-          مزید مسائل کے لیے اوپر تلاش کریں
-        </div>
-      )}
-
-    </div>
-  )}
-</div>
-
-      {/* =================================================
-          ASK QUESTION BUTTON
+            {!searchLoading && searchResults.length > 0 && (
+              <div className="border-t border-[#E5F0E5] bg-[#F9FCF9] px-4 py-3 text-center text-sm text-gray-500">
+                مزید مسائل کے لیے اوپر تلاش کریں
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
       {/* =================================================
           ASK QUESTION BUTTON
@@ -753,9 +799,9 @@ const clearSearch = () => {
       ================================================= */}
 
       <div
-  className="grid grid-cols-2 md:grid-cols-4 gap-3 px-2 w-full relative z-10"
-  style={{ marginTop: "16px" }}
->
+        className="grid grid-cols-2 md:grid-cols-4 gap-3 px-2 w-full relative z-10"
+        style={{ marginTop: "16px" }}
+      >
         {categories.map((cat) => (
           <motion.div
             key={cat._id}
@@ -787,71 +833,71 @@ const clearSearch = () => {
           CATEGORY QUESTIONS
       ================================================= */}
 
-    <section ref={questionsRef} className="space-y-3 px-2 z-10 relative">
-  {filteredQuestions.length > 0 ? (
-    filteredQuestions.map((q, index) => (
-      <Link key={q._id} href={`/questions/${q.slug}`} className="block">
-        <motion.div
-          whileHover={{ y: -3 }}
-          whileTap={{ scale: 0.99 }}
-          className="group relative w-full cursor-pointer overflow-hidden rounded-2xl border border-[#D6EBD8] bg-gradient-to-br from-white to-[#F3FAF3] py-4 pl-4 pr-5 shadow-[0_8px_24px_-10px_rgba(40,122,53,0.3)] transition-all duration-300 hover:border-[#75C178] hover:from-[#F5FAF5] hover:to-[#E8F5E9] hover:shadow-[0_14px_32px_-10px_rgba(40,122,53,0.45)]"
-          style={{
-            direction: "rtl",
-            fontFamily: font,
-            textAlign: "right",
-          }}
-        >
-          {/* side accent bar */}
-          <div className="absolute bottom-0 right-0 top-0 w-1.5 bg-gradient-to-b from-[#D4AF37] via-[#75C178] to-[#287A35]" />
+      <section ref={questionsRef} className="space-y-3 px-2 z-10 relative">
+        {filteredQuestions.length > 0 ? (
+          filteredQuestions.map((q, index) => (
+            <Link key={q._id} href={`/questions/${q.slug}`} className="block">
+              <motion.div
+                whileHover={{ y: -3 }}
+                whileTap={{ scale: 0.99 }}
+                className="group relative w-full cursor-pointer overflow-hidden rounded-2xl border border-[#D6EBD8] bg-gradient-to-br from-white to-[#F3FAF3] py-4 pl-4 pr-5 shadow-[0_8px_24px_-10px_rgba(40,122,53,0.3)] transition-all duration-300 hover:border-[#75C178] hover:from-[#F5FAF5] hover:to-[#E8F5E9] hover:shadow-[0_14px_32px_-10px_rgba(40,122,53,0.45)]"
+                style={{
+                  direction: "rtl",
+                  fontFamily: font,
+                  textAlign: "right",
+                }}
+              >
+                {/* side accent bar */}
+                <div className="absolute bottom-0 right-0 top-0 w-1.5 bg-gradient-to-b from-[#D4AF37] via-[#75C178] to-[#287A35]" />
 
-          <div className="flex items-start gap-3 pr-1">
-            {/* number badge */}
-            <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#3A9448] to-[#287A35] text-sm text-white shadow-[0_3px_8px_rgba(40,122,53,0.35)]">
-              {index + 1}
-            </span>
+                <div className="flex items-start gap-3 pr-1">
+                  {/* number badge */}
+                  <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#3A9448] to-[#287A35] text-sm text-white shadow-[0_3px_8px_rgba(40,122,53,0.35)]">
+                    {index + 1}
+                  </span>
 
-            {/* question */}
-            <h3
-              className="min-w-0 flex-1 text-xl text-[#1F2D1F] transition-colors duration-200 group-hover:text-[#287A35]"
-              style={{ lineHeight: "2.1" }}
-            >
-              {q.question}
-            </h3>
+                  {/* question */}
+                  <h3
+                    className="min-w-0 flex-1 text-xl text-[#1F2D1F] transition-colors duration-200 group-hover:text-[#287A35]"
+                    style={{ lineHeight: "2.1" }}
+                  >
+                    {q.question}
+                  </h3>
 
-            {/* arrow */}
-            <span className="mt-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#C6E2C8] bg-[#EAF5EA] text-[#287A35] transition-all duration-300 group-hover:-translate-x-1 group-hover:bg-[#287A35] group-hover:text-white">
-              ←
-            </span>
+                  {/* arrow */}
+                  <span className="mt-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#C6E2C8] bg-[#EAF5EA] text-[#287A35] transition-all duration-300 group-hover:-translate-x-1 group-hover:bg-[#287A35] group-hover:text-white">
+                    ←
+                  </span>
+                </div>
+              </motion.div>
+            </Link>
+          ))
+        ) : (
+          <div
+            className="rounded-2xl border-2 border-dashed border-[#C6E2C8] bg-white/90 px-4 py-6 text-center text-lg text-[#4B5E4B] shadow-[0_5px_20px_rgba(0,0,0,0.05)]"
+            style={{ fontFamily: font, direction: "rtl", lineHeight: "2" }}
+          >
+            <span className="mb-1 block text-2xl">👆</span>
+            اوپر دیے گئے بٹن پر کلک کر کے سوال و جواب دیکھیں
           </div>
-        </motion.div>
-      </Link>
-    ))
-  ) : (
-    <div
-      className="rounded-2xl border-2 border-dashed border-[#C6E2C8] bg-white/90 px-4 py-6 text-center text-lg text-[#4B5E4B] shadow-[0_5px_20px_rgba(0,0,0,0.05)]"
-      style={{ fontFamily: font, direction: "rtl", lineHeight: "2" }}
-    >
-      <span className="mb-1 block text-2xl">👆</span>
-      اوپر دیے گئے بٹن پر کلک کر کے سوال و جواب دیکھیں
-    </div>
-  )}
+        )}
 
-  {hasMore && filteredQuestions.length > 0 && (
-    <div className="mt-6 text-center">
-      <button
-        type="button"
-        onClick={() => fetchQuestions({ customSkip: skip })}
-        className="group/btn relative inline-flex items-center gap-2 overflow-hidden rounded-xl border border-[#D4AF37] bg-gradient-to-br from-[#1E8A3C] via-[#146B2E] to-[#0B4D1F] px-8 py-2.5 text-white shadow-[0_4px_14px_rgba(11,77,31,0.45),inset_0_1px_0_rgba(255,255,255,0.3)] transition-all duration-300 hover:border-[#F5D76E] hover:shadow-[0_6px_20px_rgba(212,175,55,0.5),inset_0_1px_0_rgba(255,255,255,0.4)] hover:brightness-110 active:scale-95"
-        style={{ fontFamily: font }}
-      >
-        {/* shine */}
-        <span className="pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/40 to-transparent transition-all duration-700 group-hover/btn:left-full" />
-        <span className="relative text-lg">مزید سوالات دیکھیں</span>
-        <span className="relative text-[#F5D76E]">↓</span>
-      </button>
-    </div>
-  )}
-</section>
+        {hasMore && filteredQuestions.length > 0 && (
+          <div className="mt-6 text-center">
+            <button
+              type="button"
+              onClick={() => fetchQuestions({ customSkip: skip })}
+              className="group/btn relative inline-flex items-center gap-2 overflow-hidden rounded-xl border border-[#D4AF37] bg-gradient-to-br from-[#1E8A3C] via-[#146B2E] to-[#0B4D1F] px-8 py-2.5 text-white shadow-[0_4px_14px_rgba(11,77,31,0.45),inset_0_1px_0_rgba(255,255,255,0.3)] transition-all duration-300 hover:border-[#F5D76E] hover:shadow-[0_6px_20px_rgba(212,175,55,0.5),inset_0_1px_0_rgba(255,255,255,0.4)] hover:brightness-110 active:scale-95"
+              style={{ fontFamily: font }}
+            >
+              {/* shine */}
+              <span className="pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/40 to-transparent transition-all duration-700 group-hover/btn:left-full" />
+              <span className="relative text-lg">مزید سوالات دیکھیں</span>
+              <span className="relative text-[#F5D76E]">↓</span>
+            </button>
+          </div>
+        )}
+      </section>
 
       {/* =================================================
           NEXT PRAYER
@@ -1003,27 +1049,27 @@ const clearSearch = () => {
         >
           <IslamicTools />
 
-{/* Resources page ka link */}
-<Link
-  href="/resources"
-  className="group relative mt-5 flex items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-br from-[#3F9A47] via-[#2F8F4A] to-[#1C6B33] p-4 text-white shadow-[0_14px_34px_-10px_rgba(28,107,51,0.6)] transition-all duration-300 hover:-translate-y-1 active:scale-[0.98]"
-  style={{ fontFamily: font, direction: "rtl" }}
->
-  <span className="absolute -top-8 -left-8 h-28 w-28 rounded-full bg-white/10" />
+          {/* Resources page ka link */}
+          <Link
+            href="/resources"
+            className="group relative mt-5 flex items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-br from-[#3F9A47] via-[#2F8F4A] to-[#1C6B33] p-4 text-white shadow-[0_14px_34px_-10px_rgba(28,107,51,0.6)] transition-all duration-300 hover:-translate-y-1 active:scale-[0.98]"
+            style={{ fontFamily: font, direction: "rtl" }}
+          >
+            <span className="absolute -top-8 -left-8 h-28 w-28 rounded-full bg-white/10" />
 
-  <span className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/20 ring-2 ring-[#F5D76E]/70">
-    <Library className="h-7 w-7 text-[#F5D76E]" />
-  </span>
+            <span className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/20 ring-2 ring-[#F5D76E]/70">
+              <Library className="h-7 w-7 text-[#F5D76E]" />
+            </span>
 
-  <div className="relative flex-1">
-    <p style={{ fontSize: "24px", lineHeight: "40px" }}>وسائل و مضامین</p>
-    <p className="text-white/85" style={{ fontSize: "15px", lineHeight: "26px" }}>
-      رسائل، مضامین، کتب اور خبریں دیکھیں
-    </p>
-  </div>
+            <div className="relative flex-1">
+              <p style={{ fontSize: "24px", lineHeight: "40px" }}>وسائل و مضامین</p>
+              <p className="text-white/85" style={{ fontSize: "15px", lineHeight: "26px" }}>
+                رسائل، مضامین، کتب اور خبریں دیکھیں
+              </p>
+            </div>
 
-  <ChevronLeft className="relative h-6 w-6 text-[#F5D76E] transition-transform duration-300 group-hover:-translate-x-1" />
-</Link>
+            <ChevronLeft className="relative h-6 w-6 text-[#F5D76E] transition-transform duration-300 group-hover:-translate-x-1" />
+          </Link>
         </div>
       </div>
 
