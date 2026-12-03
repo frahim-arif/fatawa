@@ -67,11 +67,30 @@ export default async function BookDetail({ params }) {
         <div className="px-2 sm:px-4 pb-4">
           {fileId ? (
             <>
-              {/* PDF Viewer */}
+              {/* MOBILE: Drive iframe third-party cookies ki wajah se
+                  fail hota hai, isliye seedha alag tab me kholne ka button */}
+              <div className="md:hidden rounded-xl bg-[#fdfaf3] border border-[#e8dcb8] p-6 text-center">
+                <p
+                  className="text-xl text-[#8b6b1b] leading-[2] mb-4"
+                  style={{ fontFamily: URDU_FONT }}
+                >
+                  کتاب پڑھنے کے لیے نیچے بٹن دبائیں
+                </p>
+                <a
+                  href={viewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block w-full bg-[#8b6b1b] hover:bg-[#6f5515] text-white px-6 py-4 rounded-xl text-lg transition"
+                >
+                  📖 کتاب کھولیں
+                </a>
+              </div>
+
+              {/* DESKTOP / TABLET: embedded PDF viewer */}
               <iframe
                 src={embedUrl}
                 title={book.title}
-                className="w-full h-[75vh] sm:h-[85vh] rounded-xl border-0"
+                className="hidden md:block w-full h-[85vh] rounded-xl border-0"
                 allow="autoplay"
               />
 

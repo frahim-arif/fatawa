@@ -47,13 +47,14 @@ const byNewest = (a, b) => {
 const getCover = (book) => {
   if (book.image) return book.image;
 
+  const pdf = book.pdf || "";
   let fileId = "";
 
-  if (book.pdf?.includes("/d/")) {
-    fileId = book.pdf.split("/d/")[1]?.split("/")[0];
-  } else if (book.pdf?.includes("id=")) {
+  if (pdf.includes("/d/")) {
+    fileId = pdf.split("/d/")[1]?.split("/")[0] || "";
+  } else if (pdf.includes("id=")) {
     try {
-      fileId = new URLSearchParams(book.pdf.split("?")[1]).get("id");
+      fileId = new URLSearchParams(pdf.split("?")[1]).get("id") || "";
     } catch {
       fileId = "";
     }
@@ -99,14 +100,33 @@ export default function LatestBooksList() {
   }, []);
 
   /* =====================================================
-     FETCH BOOKS
+     FETCH BOOKS  (Render sleep ke liye 3 baar retry)
   ===================================================== */
 
   useEffect(() => {
-    fetch("https://f-backend-vdi1.onrender.com/api/books")
-      .then((res) => res.json())
-      .then((data) => setBooks(data.books || []))
-      .catch(() => setBooks([]));
+    let cancelled = false;
+
+    async function load() {
+      for (let i = 0; i < 3; i++) {
+        try {
+          const res = await fetch(
+            "https://f-backend-vdi1.onrender.com/api/books"
+          );
+          if (!res.ok) throw new Error("bad response");
+          const data = await res.json();
+          if (!cancelled) setBooks(data.books || []);
+          return;
+        } catch {
+          await new Promise((r) => setTimeout(r, 2000));
+        }
+      }
+    }
+
+    load();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   /* =====================================================
@@ -347,12 +367,24 @@ export default function LatestBooksList() {
                     />
 
                     <div className="absolute inset-[2px] overflow-hidden bg-[#EAF5EA]">
-                      {cover ? (
+                      {/* icon hamesha peeche, image upar.
+                          Image fail ho to icon dikhta rahega */}
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <BookOpen size={24} className="text-[#75C178]" />
+                      </div>
+
+                      {cover && (
                         <img
                           src={cover}
-                          alt={book.title}
+                          alt=""
                           loading="lazy"
+                          referrerPolicy="no-referrer"
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
                           className="
+                            absolute
+                            inset-0
                             w-full
                             h-full
                             object-cover
@@ -361,10 +393,6 @@ export default function LatestBooksList() {
                             group-hover:scale-105
                           "
                         />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <BookOpen size={24} className="text-[#75C178]" />
-                        </div>
                       )}
 
                       <div
