@@ -19,6 +19,11 @@ const slides = [
     image: '/images/slider06.png',
     alt: 'مسائل اور فتاویٰ',
   },
+  {
+    id: 3,
+    image: '/images/slider08.png',
+    alt: 'مسائل اور فتاویٰ',
+  },
 ];
 
 export default function IslamicSlider() {
